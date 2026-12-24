@@ -2,6 +2,8 @@ import json
 import logging
 import re
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from . import prompts
@@ -32,11 +34,18 @@ class Model:
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
             ],
         }
+        if (self.model == "kimi-k3.1-pro"
+                and urlsplit(self.url).hostname in {"api.moonshot.cn", "api.moonshot.ai"}
+                and instruction in {prompts.PLAN, prompts.FOLLOW}):
+            body["reasoning_effort"] = "low"
+        if (urlsplit(self.url).hostname in {"api.moonshot.cn", "api.moonshot.ai"}
+                and self.model in {"kimi-k3.1-pro", "kimi-k3.1-pro-highspeed"}):
+            body["reasoning_effort"] = "low"
         request = Request(
             self.url, json.dumps(body).encode(),
             headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
         )
-        with urlopen(request, timeout=45) as response:
+        with urlopen(request, timeout=90) as response:
             content = json.load(response)["choices"][0]["message"]["content"]
         fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", content.strip(), re.S)
         return json.loads(fenced[1] if fenced else content)
@@ -47,6 +56,9 @@ class Model:
                 result = validate(self.request(instruction, payload))
                 logging.info("model %s success", kind)
                 return result
+            except TimeoutError:
+                logging.warning("model %s failure TimeoutError", kind)
+                break
             except HTTPError as exc:
                 logging.warning("model %s failure HTTP %s", kind, exc.code)
                 exc.close()
