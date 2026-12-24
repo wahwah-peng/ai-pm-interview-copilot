@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from . import prompts
@@ -46,6 +47,9 @@ class Model:
                 result = validate(self.request(instruction, payload))
                 logging.info("model %s success", kind)
                 return result
+            except HTTPError as exc:
+                logging.warning("model %s failure HTTP %s", kind, exc.code)
+                exc.close()
             except Exception as exc:
                 logging.warning("model %s failure %s", kind, type(exc).__name__)
         raise ModelError(kind)
