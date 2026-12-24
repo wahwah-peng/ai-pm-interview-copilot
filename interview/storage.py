@@ -1,4 +1,5 @@
 import logging
+import socket
 from copy import deepcopy
 
 
@@ -8,6 +9,8 @@ class Conflict(Exception):
 
 def connection_error_category(error):
     message = str(error).casefold()
+    if getattr(error, "sqlstate", None) == "28P01":
+        return "authentication_failed"
     for category, markers in (
         ("authentication_failed", ("password authentication failed", "authentication failed")),
         ("pooler_user_unknown", ("tenant or user not found", "role does not exist")),
@@ -15,11 +18,45 @@ def connection_error_category(error):
         ("connection_timeout", ("timeout expired", "timed out", "connection timeout")),
         ("network_unreachable", ("network is unreachable", "connection refused", "no route to host")),
         ("tls_failed", ("ssl", "certificate verify failed", "tls")),
-        ("invalid_connection_string", ("invalid uri", "invalid percent", "invalid connection option")),
+        ("invalid_connection_string", ("invalid uri", "invalid percent", "invalid connection option",
+                                       "missing key-value separator", "invalid integer", "invalid port")),
+        ("access_rejected", ("pg_hba.conf", "not allowed to connect", "network restriction")),
+        ("pooler_unavailable", ("server closed the connection", "too many connections",
+                                "max client connections", "pool timeout", "circuit breaker")),
     ):
         if any(marker in message for marker in markers):
             return category
     return "unclassified"
+
+
+def pooler_probe(dsn):
+    from psycopg import Error
+    from psycopg.conninfo import conninfo_to_dict
+
+    try:
+        options = conninfo_to_dict(dsn)
+        host = options.get("host", "")
+        port = int(options.get("port", "5432"))
+    except (Error, ValueError):
+        return "dsn_invalid"
+    if not host.endswith(".pooler.supabase.com"):
+        return "dsn_host_not_supabase_pooler"
+    if port != 5432:
+        return "dsn_port_not_session_pooler"
+    if not options.get("user", "").startswith("postgres."):
+        return "dsn_pooler_user_unexpected"
+    password = options.get("password", "")
+    if not password or password == "[YOUR-PASSWORD]":
+        return "dsn_password_missing"
+    try:
+        with socket.create_connection((host, port), timeout=3):
+            return "pooler_tcp_reachable"
+    except socket.gaierror:
+        return "pooler_dns_failed"
+    except TimeoutError:
+        return "pooler_tcp_timeout"
+    except OSError:
+        return "pooler_tcp_failed"
 
 
 class Postgres:
@@ -32,7 +69,10 @@ class Postgres:
         try:
             return psycopg.connect(self.dsn, connect_timeout=8)
         except (psycopg.OperationalError, psycopg.ProgrammingError) as error:
-            logging.warning("database connection failure: %s", connection_error_category(error))
+            category = connection_error_category(error)
+            logging.warning("database connection failure: %s", category)
+            if category == "unclassified":
+                logging.warning("database connection probe: %s", pooler_probe(self.dsn))
             raise
 
     def create(self, practice_id, data):
