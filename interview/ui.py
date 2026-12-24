@@ -45,12 +45,20 @@ def reset():
             del st.session_state[key]
 
 
+def edit_materials():
+    st.session_state.pop("practice_id", None)
+    st.session_state.pop("error", None)
+
+
 def prep(workflow, data, practice_id, demo):
     st.title("准备练习")
     st.caption("粘贴一段脱敏项目经历和目标岗位 JD，开始一次项目深挖练习。")
     if demo and not data and st.button("填入脱敏演示案例"):
         st.session_state.update(MATERIALS)
     locked = data is not None
+    if locked:
+        for field, value in data["materials"].items():
+            st.session_state[field] = value
     left, right = st.columns(2, gap="medium")
     with left:
         project = st.text_area("项目经历（必填）", key="project", height=320,
@@ -63,7 +71,7 @@ def prep(workflow, data, practice_id, demo):
     with controls.container():
         if locked:
             edited, retry = st.columns([3, 1])
-            edited.button("修改材料", on_click=reset)
+            edited.button("修改材料", on_click=edit_materials)
             clicked = retry.button("重试生成", type="primary", width="stretch")
         else:
             _, start = st.columns([3, 1])
