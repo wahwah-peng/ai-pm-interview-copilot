@@ -37,6 +37,7 @@ def collection_controls(store, practice, practice_id):
                         "dimension_id": dimension, "ability_id": ability, "problem": problem,
                         "improvement": improvement, "quote": quote, "note": note,
                     })
+                    st.session_state.pop("personal_cache", None)
                     st.success("已加入错题本。重复收录会沿用已有条目。")
                 except ValueError as error:
                     st.warning(str(error))

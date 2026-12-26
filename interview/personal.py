@@ -37,25 +37,37 @@ def validate_collection(form, answer):
     return result
 
 
-def load_personal(store):
+def load_personal(store, page):
     with store.connect() as conn:
-        practices = conn.execute(
-            """SELECT id, created_at, updated_at, data FROM public.interview_practices
-            WHERE owner_id = %s ORDER BY created_at DESC, id""", (store.user_id,),
-        ).fetchall()
-        mistakes = conn.execute(
+        if page == "history":
+            rows = conn.execute(
+                """SELECT id, created_at, data->'materials'->>'project', data->>'phase',
+                    (SELECT count(*) FROM jsonb_array_elements(coalesce(data->'turns','[]'::jsonb)) t
+                     WHERE coalesce(t->>'answer','') <> '')
+                FROM public.interview_practices WHERE owner_id=%s ORDER BY created_at DESC, id""",
+                (store.user_id,),
+            ).fetchall()
+            markers = conn.execute(
+                """SELECT id, practice_id, turn_id FROM public.interview_mistakes
+                WHERE owner_id=%s AND removed_at IS NULL""", (store.user_id,),
+            ).fetchall()
+            return (
+                [{"id": str(id), "created": created.isoformat(), "title": (project or "项目练习").splitlines()[0][:90],
+                  "phase": phase, "answer_count": count} for id, created, project, phase, count in rows],
+                [{"id": str(id), "practice_id": str(practice_id), "turn_id": turn_id}
+                 for id, practice_id, turn_id in markers],
+            )
+        rows = conn.execute(
             """SELECT id, practice_id, turn_id, version, status, created_at, updated_at, data
-            FROM public.interview_mistakes WHERE owner_id = %s AND removed_at IS NULL
+            FROM public.interview_mistakes WHERE owner_id=%s AND removed_at IS NULL
             ORDER BY created_at DESC, id""", (store.user_id,),
         ).fetchall()
-    return (
-        [{"id": str(id), "created": created.isoformat(), "updated": updated.isoformat(), "practice": data}
-         for id, created, updated, data in practices],
-        [{"id": str(id), "practice_id": str(practice_id), "turn_id": turn_id,
-          "version": version, "status": status, "created": created.isoformat(),
-          "updated": updated.isoformat(), "data": data}
-         for id, practice_id, turn_id, version, status, created, updated, data in mistakes],
-    )
+    return [], [
+        {"id": str(id), "practice_id": str(practice_id), "turn_id": turn_id,
+         "version": version, "status": status, "created": created.isoformat(),
+         "updated": updated.isoformat(), "data": data}
+        for id, practice_id, turn_id, version, status, created, updated, data in rows
+    ]
 
 
 def collect(store, practice_id, turn_id, form):

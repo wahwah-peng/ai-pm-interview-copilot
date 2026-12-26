@@ -110,3 +110,26 @@ class V4AuthTests(TestCase):
         with patch.object(auth, "request", return_value={"id": "invalid"}):
             with self.assertRaises(InvalidSession):
                 auth.user("unused")
+
+    def test_verified_identity_cache_expires_and_refresh_forces_validation(self):
+        import time
+        from interview.auth import Auth, InvalidSession
+
+        auth = Auth("https://example.supabase.co", "public-key")
+        user = {"id": str(uuid4()), "email": "test@example.com"}
+        session = {"user": user, "expires_at": time.time() + 3600,
+                   "verified_at": time.time(), "access_token": "token", "refresh_token": "refresh"}
+        with patch.object(auth, "request") as request:
+            self.assertEqual(auth.current(session), user)
+            request.assert_not_called()
+        session["verified_at"] = time.time() - 61
+        with patch.object(auth, "request", side_effect=InvalidSession):
+            with self.assertRaises(InvalidSession):
+                auth.current(session)
+        session["verified_at"] = time.time()
+        session["expires_at"] = time.time()
+        with patch.object(auth, "request", side_effect=[
+            {"access_token": "new", "refresh_token": "new", "expires_in": 3600}, user,
+        ]) as request:
+            self.assertEqual(auth.current(session), user)
+            self.assertEqual(request.call_count, 2)

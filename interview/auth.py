@@ -56,17 +56,24 @@ class Auth:
         user = self.user(session["access_token"])
         session["user"] = {"id": user["id"], "email": user.get("email", "")}
         session["expires_at"] = time.time() + session.get("expires_in", 3600)
+        session["verified_at"] = time.time()
         return session
 
     def current(self, session):
+        refreshed_now = False
         if session["expires_at"] < time.time() + 90:
             refreshed = self.request("/token?grant_type=refresh_token",
                                      {"refresh_token": session["refresh_token"]})
             refreshed["expires_at"] = time.time() + refreshed.get("expires_in", 3600)
             session.update(refreshed)
-        # Validate against Auth on every server turn; never authorize an unverified decoded JWT.
+            refreshed_now = True
+        # Only reuse identity previously verified by Auth within this server session.
+        if (not refreshed_now and session.get("user") and
+                0 <= time.time() - session.get("verified_at", 0) < 60):
+            return session["user"]
         user = self.user(session["access_token"])
         session["user"] = {"id": user["id"], "email": user.get("email", "")}
+        session["verified_at"] = time.time()
         return session["user"]
 
 

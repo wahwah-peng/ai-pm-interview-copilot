@@ -1,4 +1,5 @@
 import logging
+import time
 from copy import deepcopy
 from pathlib import Path
 
@@ -42,13 +43,29 @@ def history_payload(records):
 
 def render_personal(store, page):
     try:
-        practices, mistakes = load_personal(store)
+        cache = st.session_state.setdefault("personal_cache", {})
+        cache_key = (store.user_id, page)
+        cached = cache.get(cache_key)
+        if not cached or time.time() - cached["at"] >= 60:
+            practices, mistakes = load_personal(store, page)
+            cache[cache_key] = {"at": time.time(), "practices": practices, "mistakes": mistakes}
+        else:
+            practices, mistakes = cached["practices"], cached["mistakes"]
+        details = st.session_state.setdefault("practice_details", {})
+        practices = [
+            details[(store.user_id, item["id"])]["data"]
+            if (store.user_id, item["id"]) in details and
+               time.time() - details[(store.user_id, item["id"])]["at"] < 60
+            else item for item in practices
+        ]
     except Exception as error:
         logging.warning("personal read failure %s", type(error).__name__)
         st.error("暂时无法读取个人记录。请检查 V4 数据迁移后重试。")
         st.button("重新读取个人记录")
         return
-    for mistake in mistakes:
+    for mistake in mistakes if page == "mistakes" else []:
+        if "review_html" in mistake:
+            continue
         snapshot = mistake["data"]
         turn = {"id": mistake["turn_id"], "focus": 0, "depth": 0,
                 "question": snapshot["question"], "answer": snapshot["answer"]}
@@ -59,7 +76,7 @@ def render_personal(store, page):
     response_key = f"personal_response_{page}"
     response = st.session_state.get(response_key)
     command = personal_component(
-        page=page, practices=history_payload(practices), mistakes=mistakes,
+        page=page, practices=practices, mistakes=mistakes,
         framework=FRAMEWORK, response=response, key=f"personal_component_{page}", default=None,
     )
     if not isinstance(command, dict) or not isinstance(command.get("request_id"), str):
@@ -69,7 +86,16 @@ def render_personal(store, page):
     result = {"request_id": command["request_id"]}
     try:
         operation = command.get("operation")
-        if operation == "collect":
+        if operation == "load_practice":
+            _, data = store.load(command["practice_id"])
+            summary = next((row for row in practices if row["id"] == command["practice_id"]), None)
+            if summary is None:
+                raise ValueError("记录不存在")
+            detail = history_payload([{
+                "id": summary["id"], "created": summary["created"], "practice": data,
+            }])[0]
+            st.session_state.practice_details[(store.user_id, summary["id"])] = {"at": time.time(), "data": detail}
+        elif operation == "collect":
             result["item_id"] = collect(store, command["practice_id"], command["turn_id"], command["form"])
         elif operation in ("save", "done", "pending", "remove", "undo"):
             result["version"] = update_mistake(
@@ -77,6 +103,8 @@ def render_personal(store, page):
             )
         else:
             raise ValueError("未知操作")
+        if operation != "load_practice":
+            st.session_state.pop("personal_cache", None)
         result["ok"] = True
     except Conflict:
         result.update(ok=False, error="记录已更新。请重新打开后再保存。")

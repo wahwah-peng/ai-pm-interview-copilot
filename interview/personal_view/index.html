@@ -141,7 +141,7 @@ function renderList() {
   rows.forEach(item=>{
     const title=page==="history"?item.title:item.data.question;
     const meta=page==="history" ?
-      new Date(item.created).toLocaleString()+" · "+(item.phase==="complete"?"已完成":"未完成")+" · "+item.turns.length+" 条回答" :
+      new Date(item.created).toLocaleString()+" · "+(item.phase==="complete"?"已完成":"未完成")+" · "+(item.answer_count ?? item.turns?.length ?? 0)+" 条回答" :
       item.data.dimension+" · "+item.data.ability+" · "+(item.status==="done"?"已解决":"待解决");
     const row=button("",()=>openItem(item.id),"row");
     const body=element("span");
@@ -186,6 +186,11 @@ function historyDetail() {
   const item=args.practices.find(item=>item.id===selected), content=get("content");
   content.replaceChildren(element("h2",item.title),element("p",new Date(item.created).toLocaleString(),"muted"));
   if(item.priority) section(content,"优先练习任务",item.priority);
+  if(!item.turns){
+    content.append(element("p","正在读取这次练习的问答与复盘……","muted"));
+    submit({operation:"load_practice",practice_id:item.id});
+    return;
+  }
   item.turns.forEach(turn=>{
     const block=element("section",undefined,"block");
     if(turn.review_html) {
@@ -283,7 +288,9 @@ function finishResponse(response) {
   document.querySelectorAll("button").forEach(b=>b.disabled=false);
   pending=null;
   if(!response.ok){message(response.error);return;}
-  if(action.operation==="remove"){
+  if(action.operation==="load_practice"){
+    historyDetail();
+  } else if(action.operation==="remove"){
     removed={id:action.id,version:response.version};
     back();toast("已移出错题本",true);
   } else if(action.operation==="undo"){

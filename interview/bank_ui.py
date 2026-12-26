@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 from dataclasses import asdict
 from html import escape
 from pathlib import Path
@@ -15,7 +16,12 @@ def render_bank(store):
         st.info("题库使用 Supabase 数据。请配置数据库后打开。")
         return
     try:
-        questions = published_questions(store)
+        cached = st.session_state.get("bank_cache")
+        if not cached or cached["owner"] != store.user_id or time.time() - cached["at"] >= 120:
+            questions = published_questions(store)
+            st.session_state.bank_cache = {"owner": store.user_id, "at": time.time(), "questions": questions}
+        else:
+            questions = cached["questions"]
     except Exception as error:
         logging.warning("question bank read failure %s", type(error).__name__)
         st.title("题库")

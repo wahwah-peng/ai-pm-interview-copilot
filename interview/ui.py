@@ -92,6 +92,8 @@ def action(work, busy_label):
     try:
         with st.spinner(busy_label, show_time=True):
             work()
+        st.session_state.pop("personal_cache", None)
+        st.session_state.pop("practice_details", None)
     except ModelError:
         st.session_state.error = "模型生成失败，请重试。"
     except Conflict:
