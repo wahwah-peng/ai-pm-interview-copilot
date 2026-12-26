@@ -21,13 +21,14 @@ STYLE = """
 .review-trigger {cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;}
 .review-trigger:hover {background:#f0f5fa;}
 .review-dismiss {cursor:pointer;color:#3d6fa8;}
-.review-note,.review-inline,.review-hint {display:none;}
+.review-note,.review-hint {display:none;}
 .review-gap {color:#874b16;}
 .review-strength {color:#2c6749;}
 @media(max-width:1100px) {
   .review-layout {display:block;}
-  .review-side {display:none;}
-  .review-inline {white-space:normal;margin:8px 0;}
+  .review-side {position:fixed;top:72px;right:16px;width:min(340px,calc(100vw - 32px));z-index:20;}
+  .review-side .review-note {box-shadow:0 4px 20px #1f232833;}
+  .review-side .review-hint {display:none!important;}
 }
 </style>
 """
@@ -87,13 +88,11 @@ def review_html(data):
                 f'<sup> {number}</sup></label>'
             )
             details = note(annotation, number)
-            body.append(f'<div class="review-note review-inline" id="{quote_anchor}-inline">{details}{close}</div>')
             sidebar.append(f'<div class="review-note" id="{quote_anchor}-panel">{details}{close}</div>')
             rules.append(
                 f'#{quote_anchor}:checked + label {{background:#cbe2fb;}}'
                 f'#{quote_anchor}:focus-visible + label {{outline:2px solid #3d6fa8;}}'
                 f'.review-layout:has(#{quote_anchor}:checked) #{quote_anchor}-panel {{display:block;}}'
-                f'@media(max-width:1100px){{#{quote_anchor}:checked ~ #{quote_anchor}-inline {{display:block;}}}}'
             )
             cursor = offset + len(quote)
         body.append(escape(answer[cursor:]))
