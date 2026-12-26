@@ -58,6 +58,7 @@ class Feedback(TypedDict):
 
 class Review(TypedDict):
     schema_version: NotRequired[int]
+    review_revision: NotRequired[str]
     priority: str
     items: list[Feedback]
 

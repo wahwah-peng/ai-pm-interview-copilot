@@ -61,7 +61,7 @@ class Model:
             except json.JSONDecodeError:
                 logging.warning("model %s failure invalid_json", kind)
             except ValueError as exc:
-                fields = {"items", "turn_id", "intent", "observation", "suggestion", "priority"}
+                fields = {"items", "turn_id", "intent", "observation", "suggestion", "reference", "priority", "reference", "annotations"}
                 category = exc.args[0] if exc.args and isinstance(exc.args[0], str) and exc.args[0] in fields else "invalid_output"
                 logging.warning("model %s failure validation %s", kind, category)
             except Exception as exc:
@@ -127,10 +127,8 @@ class Model:
                 if item is None:
                     raise ValueError("turn_id")
                 entry = {key: required_text(item, key) for key in (
-                    "turn_id", "intent", "observation", "suggestion"
+                    "turn_id", "intent", "observation", "suggestion", "reference"
                 )}
-                reference = item.get("reference")
-                entry["reference"] = reference.strip() if isinstance(reference, str) else ""
                 later = turns[len(feedback) + 1:]
                 related = item.get("related_turn_id")
                 entry["related_turn_id"] = related if not turn["depth"] and any(
@@ -138,12 +136,14 @@ class Model:
                     for other in later
                 ) else None
                 entry["annotations"] = validated_annotations(item.get("annotations"), turn["answer"])
+                if not entry["annotations"]:
+                    raise ValueError("annotations")
                 feedback.append(entry)
-            return {"schema_version": 1, "priority": required_text(data, "priority"), "items": feedback}
+            return {"schema_version": 1, "review_revision": "1.4", "priority": required_text(data, "priority"), "items": feedback}
 
         return self.call("review", prompts.REVIEW, {
             "materials": materials, "focuses": focuses, "turns": turns,
-        }, validate)
+        }, validate, attempts=2)
 
 
 def validated_annotations(items, answer):

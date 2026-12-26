@@ -46,23 +46,33 @@ class EvidenceTests(TestCase):
         self.assertIn("完整参考回答", answer_html)
         self.assertIn("局部参考答案", sidebar_html)
         self.assertIn("text-decoration-thickness:2px", rendered)
+        self.assertIn("<u>&lt;script&gt;</u>", answer_html)
+        self.assertIn("<strong>评价</strong>", answer_html)
+        for title in ("推测的考察点", "优点", "缺点", "改进建议", "局部参考答案"):
+            self.assertIn(f"<h4>{title}</h4>", sidebar_html)
         self.assertIn('id="review-close-note" aria-label="收起旁批" checked', rendered)
         self.assertIn("&lt;script&gt;", rendered)
         self.assertNotIn("<script>", rendered)
         del data["review"]["items"][0]["annotations"]
         self.assertIn("整体评价", review_html(data))
 
-    def test_review_recovers_order_and_accepts_missing_optional_feedback(self):
+    def test_review_retries_incomplete_output_then_recovers_order(self):
         model = Model("https://example.invalid/v1", "unused", "test")
         turns = [{"id": str(i), "focus": 0, "depth": i, "answer": "原回答"} for i in range(2)]
-        items = [{"turn_id": turn["id"], "intent": "考察目的", "observation": "评价",
-                  "suggestion": "改进"} for turn in reversed(turns)]
-        items[0]["annotations"] = "格式不正确"
-        with patch.object(model, "request", return_value={"priority": "任务", "items": items}):
-            items = model.review(MATERIALS, [], turns)["items"]
-        self.assertEqual([item["turn_id"] for item in items], ["0", "1"])
-        self.assertEqual([item["annotations"] for item in items], [[], []])
-
+        incomplete = [{"turn_id": turn["id"], "intent": "考察目的", "observation": "评价",
+                       "suggestion": "改进"} for turn in reversed(turns)]
+        note = {"kind": "缺口", "quote": "原回答", "intent": "考察判断依据",
+                "strength": "交代了场景", "weakness": "缺少风险判断",
+                "fix": "明确停止条件", "reference": "如果再次发生就停止放行。"}
+        complete = [dict(item, reference="我会核对实际结果。", annotations=[note]) for item in incomplete]
+        with patch.object(model, "request", side_effect=[
+            {"priority": "任务", "items": incomplete}, {"priority": "任务", "items": complete},
+        ]) as request:
+            result = model.review(MATERIALS, [], turns)
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(result["review_revision"], "1.4")
+        self.assertEqual([item["turn_id"] for item in result["items"]], ["0", "1"])
+        self.assertTrue(all(item["annotations"] and item["reference"] for item in result["items"]))
 
     def test_photo_replay_filters_fact_collection_and_accepts_verification(self):
         model = Model("https://example.invalid/v1", "unused", "test")

@@ -22,10 +22,11 @@ STYLE = """
 .review-side-head {display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e6e9ed;}
 .review-side-content {overflow:auto;padding:12px 16px;}
 .review-choice {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
-.review-trigger {cursor:pointer;text-decoration:underline;text-decoration-color:#3d6fa8;text-decoration-thickness:2px;text-underline-offset:4px;}
-.review-trigger.review-gap {text-decoration-color:#874b16;}
-.review-trigger.review-strength {text-decoration-color:#2c6749;}
-.review-trigger:hover {text-decoration-thickness:3px;}
+label.review-trigger {cursor:pointer;background:transparent;}
+label.review-trigger u {text-decoration:underline solid var(--review-underline,#3d6fa8)!important;text-decoration-thickness:2px!important;text-underline-offset:4px;}
+.review-trigger.review-gap {--review-underline:#874b16;}
+.review-trigger.review-strength {--review-underline:#2c6749;}
+.review-trigger:hover u {text-decoration-thickness:3px!important;}
 .review-dismiss {cursor:pointer;color:#3d6fa8;padding:2px 8px;border:1px solid #e6e9ed;border-radius:6px;}
 .review-note {display:none;}
 .review-tag.review-gap {color:#874b16;}
@@ -48,8 +49,13 @@ def annotations_for(answer, items):
             cursor = offset + len(quote)
 
 
-def emphasized(text):
+def emphasized(text, fallback=False):
     parts = re.split(r"(\*\*[^*\n]+\*\*)", text)
+    if len(parts) == 1 and fallback:
+        match = re.match(r"[^，。！？；、\n]{1,24}", text)
+        if match:
+            end = match.end()
+            return f"<strong>{escape(text[:end])}</strong>{escape(text[end:])}"
     return "".join(
         f"<strong>{escape(part[2:-2])}</strong>" if index % 2 else escape(part)
         for index, part in enumerate(parts)
@@ -67,7 +73,7 @@ def note(item, number):
     if "analysis" in item:
         fields = (("具体评价", item["analysis"]), ("改进建议", item.get("fix")))
     details = "".join(
-        f"<section><h4>{label}</h4><p>{emphasized(value)}</p></section>"
+        f"<section><h4>{label}</h4><p>{emphasized(value, fallback=label != '局部参考答案')}</p></section>"
         for label, value in fields if value
     )
     return f'<strong>{number} · {escape(item["kind"])}</strong><blockquote>{escape(item["quote"])}</blockquote>{details}'
@@ -104,13 +110,13 @@ def review_html(data):
             body.append(escape(answer[cursor:offset]))
             body.append(
                 f'<input class="review-choice" type="radio" name="{group}" id="{quote_anchor}">'
-                f'<label class="review-trigger {color}" for="{quote_anchor}">{escape(quote)}'
+                f'<label class="review-trigger {color}" for="{quote_anchor}"><u>{escape(quote)}</u>'
                 f'<sup> {number}</sup></label>'
             )
             details = note(annotation, number)
             sidebar.append(f'<div class="review-note" id="{quote_anchor}-panel">{details}</div>')
             rules.append(
-                f'#{quote_anchor}:checked + label {{text-decoration-thickness:3px;}}'
+                f'#{quote_anchor}:checked + label u {{text-decoration-thickness:3px!important;}}'
                 f'#{quote_anchor}:focus-visible + label {{outline:2px solid #3d6fa8;}}'
                 f'.review-layout:has(#{quote_anchor}:checked) #{quote_anchor}-panel {{display:block;}}'
             )
@@ -131,8 +137,8 @@ def review_html(data):
   <article>
     <small>{kind}</small><h3>{escape(turn["question"])}</h3>{intent_html}
     <h4>回答原文</h4><div class="review-answer">{''.join(body)}</div>
-    <h4>整体评价</h4><p>{emphasized(item["observation"])}</p>{related_html}
-    <h4>改进方向</h4><p>{emphasized(item["suggestion"])}</p>
+    <h4>整体评价</h4><p>{emphasized(item["observation"], fallback=True)}</p>{related_html}
+    <h4>改进方向</h4><p>{emphasized(item["suggestion"], fallback=True)}</p>
     {reference_html}
   </article>
 </section>""")
