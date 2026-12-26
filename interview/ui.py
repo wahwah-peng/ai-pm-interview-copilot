@@ -50,10 +50,10 @@ body:has(.workbench-switch) [data-testid="stMainBlockContainer"] {
     border:1px solid #e1e6ed;border-radius:7px;cursor:pointer;list-style:none;
 }
 .workbench-switch summary::-webkit-details-marker {display:none;}
-.workbench-switch summary:focus-visible {outline:2px solid #3d6fa8;outline-offset:-2px;}
+.workbench-switch summary:focus-visible {outline:1px solid #59626e;outline-offset:-2px;}
 .workbench-switch:not([open]) .workbench-label,
 body:has(.workbench-switch:not([open])) .st-key-workbench-links [data-testid="stMarkdownContainer"] {display:none;}
-.st-key-workbench-links {position:fixed;top:7.5rem;left:8px;width:calc(var(--workbench-nav) - 16px);
+.st-key-workbench-links {position:fixed;top:8rem;left:18px;width:calc(var(--workbench-nav) - 26px);
     z-index:21;min-width:0;box-sizing:border-box;}
 .st-key-prep-materials {container-type:inline-size;}
 @container (max-width: 640px) {
@@ -67,6 +67,15 @@ body:has(.workbench-switch:not([open])) .st-key-workbench-links [data-testid="st
     body:has(.workbench-switch[open]) {--workbench-nav:112px;}
     body:has(.workbench-switch:not([open])) {--workbench-nav:52px;}
 }
+body:has(.workbench-switch:not([open])) .st-key-workbench-links {left:6px;width:calc(var(--workbench-nav) - 12px);}
+.workbench-switch summary {border:0;border-bottom:1px solid #dce3eb;border-radius:0;padding-bottom:12px;font-weight:700;}
+input:focus,select:focus,textarea:focus {outline:none!important;box-shadow:none!important;}
+[data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within,
+[data-baseweb="select"] > div:focus-within {border-color:#bac7d6!important;box-shadow:none!important;}
+button:focus-visible,a:focus-visible,summary:focus-visible,
+#question-bank :focus-visible {outline:1px solid #59626e!important;box-shadow:none!important;}
+.review-layout .review-choice:focus-visible + label,
+.review-layout .review-choice:focus-visible + label + label {outline:1px solid #59626e!important;}
 </style>
 <aside class="workbench-nav" aria-label="工作台模块">
     <details class="workbench-switch" open>
@@ -221,6 +230,8 @@ def review(workflow, data, practice_id):
         st.subheader("优先练习任务")
         st.text(result["priority"])
     st.html(review_html(data))
+    from .collection_ui import collection_controls
+    collection_controls(workflow.store, data, practice_id)
     st.button("开始新练习", type="primary", on_click=reset)
 
 

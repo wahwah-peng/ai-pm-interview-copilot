@@ -56,3 +56,42 @@ INTERVIEW_DEMO=1 python -m streamlit run app.py
 4. 打开详情，检查考察要点、回答思路和默认折叠的参考答案。返回列表后检查筛选与搜索词。详情页仅供阅读。
 
 题库的方案见 [V3 PRD](V3%20产品需求文档.md)。本地 V2 演示模式没有 Supabase 连接，题库页会提示配置数据库。
+
+## V4 登录、历史练习与错题本部署
+
+从 v3.0 建立的 v4 分支部署独立应用。先保留 V0–V3 的应用及标签。
+
+### 1. 创建正式测试账号
+
+在 V4 数据库所属 Supabase 项目打开 **Authentication → Users → Add user → Create new user**，填你确定的测试邮箱和独立密码，并确认邮箱。原型的 test@example.com / DemoV4! 仅是静态示例。正式账号密码不提交仓库，也不需要填 Streamlit Secrets。登录页面输入邮箱与密码即可。按同样方式创建第二账号用于权限验收。
+
+### 2. 数据库迁移与历史绑定
+
+先确认同一数据库已执行 001–004，然后在 Supabase SQL Editor 执行：
+
+1. [005_v4_accounts_and_mistakes.sql](migrations/005_v4_accounts_and_mistakes.sql) 创建归属字段、错题表和登录用户 RLS 策略。数据库连接应使用 Supabase 控制台的 postgres Session pooler 连接，服务端每个应用事务会先切换到 authenticated 角色。
+2. 先查询 SELECT count(*) FROM public.interview_practices WHERE owner_id IS NULL; 留存迁移前数量。
+3. 复制 [006_bind_legacy_to_test_account.sql](migrations/006_bind_legacy_to_test_account.sql) 到 SQL Editor，将 REPLACE_WITH_TEST_ACCOUNT_EMAIL 改成刚创建的实际测试邮箱。执行后只绑定尚未归属的旧记录，保留已归属记录。可以安全重跑。执行完确认缺少归属的记录为 0，并核对测试账号的历史数量。
+4. 本方案继续用 PostgreSQL 服务端连接，不依赖 Data API。旧版本应用还在使用时可能继续产生无归属记录，它们不会被 V4 其他账号看到；需要归档时再次对明确属于测试账号的旧记录执行迁移。
+
+### 3. Streamlit Secrets
+
+保留原有四项，增加以下三项。SUPABASE_URL 和公开 key 来自同一项目的 Settings → API Keys / Connect。优先使用 publishable key，旧版 anon public key 也可用于 Auth。这里不使用 service_role key。
+
+    SUPABASE_URL = "https://实际项目引用.supabase.co"
+    SUPABASE_PUBLISHABLE_KEY = "实际 publishable key 或 anon public key"
+    TEST_ACCOUNT_EMAIL = "刚创建的测试邮箱"
+
+DATABASE_URL 必须属于该 Auth 项目。测试账号新练习记录为 test，历史绑定记录为 test_legacy，其他账号为 practice，供未来分析时排除测试样本。
+
+### 4. 最短路径与权限验收
+
+- 登录测试账号，打开历史练习，查看迁移的已完成复盘及未完成记录。
+- 从完成复盘收录，确认能力维度、具体能力、本题问题、改进建议和原句引用。旧复盘不含完整字段时可以手动确认。
+- 在错题本按维度、具体能力、解决进度及关键词检索。保存笔记，标记已解决，重新登录后核对，再改回待解决。
+- 同一道已回答题重复收录只保留一条有效记录。移出时确认，返回列表可撤销；原练习保留。
+- 登录第二账号，历史与错题应为空。其新练习只属于本人。直接尝试提交测试账号的练习或错题 ID 时，RLS 应拒绝读取或修改。
+- 登录后生成一轮新练习，核对 owner_id，完成复盘后加入错题本。题库沿用 V3。
+- 退出会清空会话内个人状态。浏览器刷新后可能需要重新登录；账号下已提交的数据可重新查询。
+
+历史和错题的浏览筛选与详情切换在组件内进行，写入仍由服务端按验证后的身份处理。并发更新使用版本号，冲突后保留输入并提示重开条目。真实 Auth、数据库迁移和权限效果以线上验收为准。

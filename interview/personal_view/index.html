@@ -1,0 +1,322 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{font:15px/1.65 system-ui,"PingFang SC",sans-serif;color:#1f2328}
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9}button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid #dce3eb;border-radius:6px;background:white;color:#244e7d;padding:7px 12px;min-height:40px}
+button.primary{background:#35689f;color:white;border-color:#35689f}button:disabled{opacity:.6;cursor:wait}
+input,select,textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #bac7d6;border-radius:6px;background:white;padding:8px;color:#1f2328}
+input,select{height:40px}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{outline:none;box-shadow:none;border-color:#bac7d6}
+:focus-visible{outline:1px solid #59626e;outline-offset:2px}label{display:grid;gap:5px;font-size:13px;font-weight:600}
+h1,h2,h3,p{margin:0}h1{font-size:28px}h2{font-size:21px;line-height:1.5}h3{font-size:15px;margin-bottom:6px}
+[hidden]{display:none!important}.muted{color:#59626e;font-size:13px}
+.filters{display:grid;grid-template-columns:clamp(66px,calc(100% - 230px),168px) minmax(0,1fr) 60px;gap:8px;align-items:end;margin:20px 0 14px}
+.filters.mistake{grid-template-columns:repeat(3,minmax(0,1fr)) 60px}
+.filters.mistake label:nth-child(3){grid-column:3/5}
+.filters.mistake label.search{grid-column:1/4;grid-row:2}.filters.mistake button{grid-column:4;grid-row:2}
+select{text-overflow:ellipsis}button.search-button{padding:6px}
+.rows{border:1px solid #dce3eb;background:white;border-radius:8px;overflow:hidden;margin-top:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-radius:0;padding:16px 18px;color:#1f2328}
+.row+.row{border-top:1px solid #dce3eb}.row:hover{background:#f5f8fc}.row strong{display:block;margin-bottom:4px}.row small{display:block}.arrow{font-size:22px;color:#35689f}
+.paper{background:white;border:1px solid #dce3eb;border-radius:8px;padding:22px;overflow-wrap:anywhere}
+.block{border-top:1px solid #e6e9ed;margin-top:18px;padding-top:15px}.answer{white-space:pre-wrap;border-left:2px solid #d0dce9;padding-left:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.back{margin-bottom:14px}
+.form{display:grid;gap:12px;padding:16px;background:#f5f8fc;border:1px solid #dce3eb;border-radius:6px;margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.empty{padding:42px 20px;text-align:center}.empty p{color:#59626e;margin:8px 0 16px}
+details{border:1px solid #dce3eb;border-radius:6px;padding:12px;margin-top:16px}summary{cursor:pointer;color:#244e7d;font-weight:600}.reference{background:#f0f5fa;border-radius:6px;padding:12px;margin-top:10px;white-space:pre-wrap}
+.tag{display:inline-block;margin-top:8px;border-radius:4px;background:#fff0de;color:#824a1a;font-size:12px;padding:1px 7px}.tag.done{background:#e9f4ed;color:#28613f}
+#message{color:#943e37;margin:12px 0;white-space:pre-wrap}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:white;border:1px solid #cddbeb;box-shadow:0 4px 18px #1f232818;border-radius:8px;padding:10px 14px;z-index:40;display:flex;gap:10px;align-items:center;max-width:95%}
+#toast button{white-space:nowrap}dialog{max-width:400px;border:1px solid #dce3eb;border-radius:8px;padding:22px}dialog::backdrop{background:#1f232850}
+.review-grid p{white-space:pre-wrap}button.danger{color:#943e37}
+@media(max-width:540px){.paper{padding:16px}.grid{grid-template-columns:1fr}.filters{gap:4px}.filters label{font-size:12px}}
+</style>
+<section id="listing"><h1 id="page-title"></h1>
+<form id="filters" class="filters"></form><p id="count" class="muted"></p><div id="rows" class="rows"></div>
+</section>
+<section id="detail" hidden><button id="back" class="back">‹ 返回列表</button><article id="content" class="paper"></article></section>
+<p id="message" role="alert" hidden></p>
+<div id="toast" role="status" hidden><span id="toast-text"></span><button id="undo" hidden>撤销</button><button id="dismiss" aria-label="关闭提示">×</button></div>
+<dialog id="remove-dialog"><h2>移出这条错题？</h2><p>原练习和复盘仍然保留。</p><div class="actions"><button id="cancel-remove">取消</button><button id="confirm-remove" class="danger">确认移出</button></div></dialog>
+<script>
+const get = id => document.getElementById(id);
+let args, page, selected = null, pending = null, lastScroll = 0, lastFocus = null;
+let initialized = false, removed = null, toastTimer;
+const applied = {keyword:""};
+function sendMessage(type, extra={}) {
+  window.parent.postMessage({isStreamlitMessage:true,type,...extra},"*");
+}
+function size() {
+  const visible = get("detail").hidden ? get("listing") : get("detail");
+  const height = Math.max(500, visible.getBoundingClientRect().bottom + window.scrollY +
+    (get("message").hidden ? 0 : get("message").offsetHeight) + 30);
+  sendMessage("streamlit:setFrameHeight",{height});
+}
+function element(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+function button(text, action, className) {
+  const el = element("button",text,className);
+  el.type = "button";
+  el.onclick = action;
+  return el;
+}
+function message(text) {
+  get("message").textContent = text;
+  get("message").hidden = !text;
+}
+function toast(text, allowUndo=false) {
+  get("toast-text").textContent = text;
+  get("toast").hidden = false;
+  get("undo").hidden = !allowUndo;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{get("toast").hidden=true;},8000);
+}
+function field(title, control) {
+  const label = element("label", title);
+  label.append(control);
+  return label;
+}
+function select(id, entries) {
+  const control = element("select");
+  control.id = id;
+  entries.forEach(([value,name])=>control.add(new Option(name,value)));
+  return control;
+}
+function frameworkDimensions() {
+  return Object.entries(args.framework).map(([id,value])=>[id,value[0]]);
+}
+function abilityOptions(dimension) {
+  return dimension ? Object.entries(args.framework[dimension][1]) :
+    Object.values(args.framework).flatMap(value=>Object.entries(value[1]));
+}
+function buildFilters() {
+  const form = get("filters");
+  if (page === "history") {
+    form.append(field("完成状态",select("status",[["","全部"],["complete","已完成"],["incomplete","未完成"]])));
+  } else {
+    form.classList.add("mistake");
+    form.append(field("能力维度",select("dimension",[["","全部维度"],...frameworkDimensions()])));
+    form.append(field("具体能力",select("ability",[["","全部能力"],...abilityOptions("")])));
+    form.append(field("解决进度",select("status",[["","全部"],["pending","待解决"],["done","已解决"]])));
+    get("dimension").onchange=()=>{
+      const ability = get("ability");
+      ability.replaceChildren(new Option("全部能力",""));
+      abilityOptions(get("dimension").value).forEach(([id,name])=>ability.add(new Option(name,id)));
+      renderList();
+    };
+    get("ability").onchange = renderList;
+  }
+  const query = element("input");
+  query.id="query";query.type="search";
+  query.placeholder=page==="history"?"例如：智能镜":"题目、能力或本题问题";
+  const queryLabel = field(page==="history"?"项目关键词":"搜索题目、能力或问题",query);
+  queryLabel.className="search";
+  const submit=element("button","搜索","primary search-button");
+  submit.type="submit";
+  form.append(queryLabel,submit);
+  form.onsubmit=e=>{e.preventDefault();applied.keyword=query.value.trim().toLowerCase();renderList();};
+  get("status").onchange=renderList;
+}
+function matchingRows() {
+  const status=get("status").value, keyword=applied.keyword;
+  if (page==="history") return args.practices.filter(item=>
+    (!status || (status==="complete"?item.phase==="complete":item.phase!=="complete")) &&
+    item.title.toLowerCase().includes(keyword));
+  return args.mistakes.filter(item=>{
+    const data=item.data;
+    return (!get("dimension").value||data.dimension_id===get("dimension").value) &&
+      (!get("ability").value||data.ability_id===get("ability").value) &&
+      (!status||item.status===status) &&
+      [data.question,data.dimension,data.ability,data.problem,data.improvement].some(text=>text.toLowerCase().includes(keyword));
+  });
+}
+function renderList() {
+  const rows=matchingRows(), box=get("rows");
+  get("count").textContent="共 "+rows.length+(page==="history"?" 次练习":" 条");
+  box.replaceChildren();
+  rows.forEach(item=>{
+    const title=page==="history"?item.title:item.data.question;
+    const meta=page==="history" ?
+      new Date(item.created).toLocaleString()+" · "+(item.phase==="complete"?"已完成":"未完成")+" · "+item.turns.length+" 条回答" :
+      item.data.dimension+" · "+item.data.ability+" · "+(item.status==="done"?"已解决":"待解决");
+    const row=button("",()=>openItem(item.id),"row");
+    const body=element("span");
+    body.append(element("strong",title),element("small",meta,"muted"));
+    if(page!=="history") body.append(element("p","本次问题："+item.data.problem));
+    row.append(body,element("span","›","arrow"));
+    box.append(row);
+  });
+  if (!rows.length) {
+    const empty=element("div",undefined,"empty");
+    const noRecords=page==="history"?!args.practices.length:!args.mistakes.length;
+    empty.append(element("h2",noRecords?(page==="history"?"还没有练习记录":"还没有收录的问题"):"没有符合条件的记录"));
+    empty.append(element("p",noRecords?"可以完成一次模拟面试，再从复盘收录需要解决的问题。":"试着清除筛选，或更换能力和关键词。"));
+    if(!noRecords) empty.append(button("清除筛选",()=>{
+      get("filters").reset();applied.keyword="";
+      if(page!=="history"){get("dimension").dispatchEvent(new Event("change"));}else renderList();
+    }));
+    box.append(empty);
+  }
+  size();
+}
+function section(parent, title, text, className="") {
+  const block=element("section",undefined,"block");
+  block.append(element("h3",title),element("p",text,className));
+  parent.append(block);
+}
+function openItem(id) {
+  lastScroll=window.scrollY;lastFocus=document.activeElement;selected=id;
+  get("listing").hidden=true;get("detail").hidden=false;message("");
+  if(page==="history") historyDetail();else mistakeDetail();
+  const title = get("content").querySelector("h2");
+  title.tabIndex = -1;
+  title.focus({preventScroll:true});
+  size();window.scrollTo(0,0);
+}
+function back() {
+  get("detail").hidden=true;get("listing").hidden=false;selected=null;message("");
+  renderList();
+  requestAnimationFrame(()=>{window.scrollTo(0,lastScroll);if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});});
+}
+function historyDetail() {
+  const item=args.practices.find(item=>item.id===selected), content=get("content");
+  content.replaceChildren(element("h2",item.title),element("p",new Date(item.created).toLocaleString(),"muted"));
+  if(item.priority) section(content,"优先练习任务",item.priority);
+  item.turns.forEach(turn=>{
+    const block=element("section",undefined,"block");
+    if(turn.review_html) {
+      // Server generated HTML escapes all stored text and contains no executable scripts.
+      const review=element("div");
+      review.innerHTML=turn.review_html;
+      block.append(review);
+    } else {
+      block.append(element("h3",turn.question),element("p",turn.answer,"answer"));
+    }
+    if(item.phase==="complete") {
+      const existing=args.mistakes.find(m=>m.practice_id===item.id&&m.turn_id===turn.id);
+      block.append(button(existing?"已加入错题本":"加入错题本",()=>{
+        if(existing){toast("已收录，可在错题本查看。");return;}
+        collectionForm(block,item,turn);
+      },"primary"));
+    }
+    content.append(block);
+  });
+  if(item.phase!=="complete") section(content,"未完成练习","只读展示已保存内容。");
+}
+function collectionForm(parent, practice, turn) {
+  if(parent.querySelector("form"))return;
+  const draft=turn.draft||{}, form=element("form",undefined,"form");
+  const dimension=select("collect-dimension",frameworkDimensions());
+  dimension.value=draft.dimension_id||"logic";
+  const ability=select("collect-ability",abilityOptions(dimension.value));
+  ability.value=draft.ability_id||ability.value;
+  dimension.onchange=()=>{
+    ability.replaceChildren(...abilityOptions(dimension.value).map(([id,name])=>new Option(name,id)));
+  };
+  const grid=element("div",undefined,"grid");
+  grid.append(field("能力维度",dimension),field("具体能力",ability));
+  form.append(element("h3","确认收录"),grid);
+  const controls={};
+  [["problem","本次主要问题"],["improvement","改进建议"],["quote","原句证据（选填）"],["note","我的笔记（选填）"]].forEach(([key,title])=>{
+    const control=element("textarea");control.value=draft[key]||"";
+    control.required=["problem","improvement"].includes(key);
+    controls[key]=control;form.append(field(title,control));
+  });
+  const actions=element("div",undefined,"actions");
+  actions.append(button("取消",()=>form.remove()));
+  const save=element("button","保存到错题本","primary");save.type="submit";
+  actions.append(save);form.append(actions);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const fields=Object.fromEntries(Object.entries(controls).map(([key,el])=>[key,el.value]));
+    submit({operation:"collect",practice_id:practice.id,turn_id:turn.id,
+      form:{...fields,dimension_id:dimension.value,ability_id:ability.value}});
+  };
+  parent.append(form);controls.problem.focus();size();
+}
+function mistakeDetail() {
+  const item=args.mistakes.find(item=>item.id===selected),content=get("content");
+  if(!item){back();return;}
+  const data=item.data;
+  content.replaceChildren(element("h2",data.question),
+    element("p",data.dimension+" · "+data.ability,"muted"),
+    element("span",item.status==="done"?"已解决":"待解决","tag"+(item.status==="done"?" done":"")));
+  section(content,"本次主要问题",data.problem);
+  section(content,"优先改进建议",data.improvement);
+  section(content,"我的原回答",data.answer,"answer");
+  const review=element("details"), summary=element("summary","原复盘与完整参考回答");
+  review.append(summary);
+  if(item.review_html){
+    const original = element("div");
+    original.innerHTML = item.review_html;
+    review.append(original);
+  }else{
+    review.append(element("p",data.feedback.observation||""),
+      element("p",data.feedback.reference||"该历史记录没有参考回答。","reference"));
+  }
+  content.append(review);
+  const notes=element("textarea");notes.id="notes";notes.value=data.note||"";
+  const block=element("section",undefined,"block");
+  block.append(field("我的笔记（选填）",notes),element("p","解决进度由你确认，可随时改回待解决。","muted"));
+  const actions=element("div",undefined,"actions");
+  actions.append(button("保存笔记",()=>submit({operation:"save",id:item.id,version:item.version,note:notes.value})),
+    button(item.status==="done"?"改为待解决":"标记已解决",()=>submit({
+      operation:item.status==="done"?"pending":"done",id:item.id,version:item.version,note:notes.value
+    }),"primary"),
+    button("移出错题本",()=>get("remove-dialog").showModal(),"danger"));
+  block.append(actions);content.append(block);
+}
+function submit(command) {
+  if(pending)return;
+  message("");
+  pending={...command,request_id:(globalThis.crypto?.randomUUID?.() || Date.now()+"-"+Math.random().toString(36).slice(2))};
+  document.querySelectorAll("button").forEach(b=>b.disabled=true);
+  sendMessage("streamlit:setComponentValue",{value:pending});
+}
+function finishResponse(response) {
+  const action=pending;
+  if(!action||response?.request_id!==action.request_id)return;
+  document.querySelectorAll("button").forEach(b=>b.disabled=false);
+  pending=null;
+  if(!response.ok){message(response.error);return;}
+  if(action.operation==="remove"){
+    removed={id:action.id,version:response.version};
+    back();toast("已移出错题本",true);
+  } else if(action.operation==="undo"){
+    renderList();toast("已恢复到错题本");removed=null;
+  } else if(action.operation==="collect"){
+    historyDetail();toast("已收录，解决进度为待解决。");
+  } else {
+    mistakeDetail();toast(action.operation==="save"?"笔记已保存。":"解决进度已更新。");
+  }
+  size();
+}
+get("back").onclick=back;
+get("cancel-remove").onclick=()=>get("remove-dialog").close();
+get("confirm-remove").onclick=()=>{
+  const item=args.mistakes.find(item=>item.id===selected);
+  get("remove-dialog").close();
+  submit({operation:"remove",id:item.id,version:item.version});
+};
+get("undo").onclick=()=>{
+  if(removed)submit({operation:"undo",id:removed.id,version:removed.version});
+};
+get("dismiss").onclick=()=>{get("toast").hidden=true;};
+window.addEventListener("message",event=>{
+  if(event.source!==window.parent||event.data?.type!=="streamlit:render")return;
+  args=event.data.args;
+  page=args.page;
+  if(!initialized){
+    initialized=true;get("page-title").textContent=page==="history"?"历史练习":"错题本";
+    buildFilters();renderList();
+  }
+  finishResponse(args.response);
+  size();
+});
+new ResizeObserver(size).observe(document.body);
+sendMessage("streamlit:componentReady",{apiVersion:1});
+</script></html>

@@ -1,4 +1,6 @@
 import logging
+import json
+from contextlib import contextmanager
 import socket
 from copy import deepcopy
 
@@ -60,10 +62,12 @@ def pooler_probe(dsn):
 
 
 class Postgres:
-    def __init__(self, dsn):
+    def __init__(self, dsn, user_id=None, record_source="practice"):
         self.dsn = dsn
+        self.user_id = user_id
+        self.record_source = record_source
 
-    def connect(self):
+    def raw_connect(self):
         import psycopg
 
         try:
@@ -74,6 +78,17 @@ class Postgres:
             if category == "unclassified":
                 logging.warning("database connection probe: %s", pooler_probe(self.dsn))
             raise
+
+    @contextmanager
+    def connect(self):
+        if not self.user_id:
+            raise PermissionError("Authentication required")
+        with self.raw_connect() as conn:
+            # SET LOCAL prevents an owner-capable connection from bypassing personal RLS.
+            conn.execute("SET LOCAL ROLE authenticated")
+            conn.execute("SELECT set_config('request.jwt.claims', %s, true)",
+                         (json.dumps({"sub": str(self.user_id), "role": "authenticated"}),))
+            yield conn
 
     def ability_candidates(self, terms):
         if not terms:
@@ -97,8 +112,8 @@ class Postgres:
 
         with self.connect() as conn:
             conn.execute(
-                "INSERT INTO interview_practices (id, data) VALUES (%s, %s)",
-                (practice_id, Jsonb(data)),
+                "INSERT INTO interview_practices (id, owner_id, data) VALUES (%s, %s, %s)",
+                (practice_id, self.user_id, Jsonb(dict(data, record_source=self.record_source))),
             )
 
     def load(self, practice_id):
