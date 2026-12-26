@@ -152,13 +152,15 @@ def validated_annotations(items, answer):
     annotations = []
     for item in items:
         try:
-            kind, quote, analysis = (required_text(item, key) for key in ("kind", "quote", "analysis"))
-            fix = item.get("fix") or ""
+            kind, quote = (required_text(item, key) for key in ("kind", "quote"))
+            details = {key: required_text(item, key) for key in (
+                "intent", "strength", "weakness", "fix", "reference"
+            )}
             offset = answer.find(quote)
-            if (kind not in {"优点", "缺口", "表述不清"} or not isinstance(fix, str)
+            if (kind not in {"优点", "缺口", "表述不清"}
                     or offset < 0 or answer.find(quote, offset + 1) >= 0):
                 continue
-            annotations.append(dict(kind=kind, quote=quote, analysis=analysis, fix=fix, offset=offset))
+            annotations.append(dict(kind=kind, quote=quote, offset=offset, **details))
         except (TypeError, KeyError, ValueError):
             continue
     accepted = []

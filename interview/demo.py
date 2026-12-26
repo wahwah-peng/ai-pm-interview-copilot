@@ -50,7 +50,10 @@ class DemoModel:
                 "intent": focuses[turn["focus"]]["objective"],
                 "annotations": [{
                     "kind": "表述不清", "quote": turn["answer"][:30], "offset": 0,
-                    "analysis": "演示批注。可以核对这句话是否交代了证据来源。",
+                    "intent": "考察能否用实际证据支撑判断。",
+                    "strength": "给出了一个**可以继续核对的线索**。",
+                    "weakness": "演示批注。核对入口和观察结果需要明确。",
+                    "reference": "我按当时的核对步骤确认结果。待补：实际入口与观察。",
                     "fix": "补充实际核对入口与观察结果。",
                 }],
                 "observation": "演示反馈。检查这道回答是否交代了你亲自核对的证据。",

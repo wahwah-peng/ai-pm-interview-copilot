@@ -22,7 +22,9 @@ class EvidenceTests(TestCase):
 
     def test_review_keeps_valid_annotations_and_escapes_answer(self):
         answer = "<script> 无法确认。无法确认。"
-        valid = {"kind": "优点", "quote": "<script>", "analysis": "说明了原始输入"}
+        valid = {"kind": "优点", "quote": "<script>", "intent": "判断复现依据",
+                 "strength": "说明了**原始输入**", "weakness": "缺少环境",
+                 "fix": "记录环境", "reference": "我会记录触发条件。"}
         ambiguous = dict(valid, quote="无法确认")
         fabricated = dict(valid, quote="未说过")
         annotations = validated_annotations([ambiguous, fabricated, valid], answer)
@@ -39,8 +41,11 @@ class EvidenceTests(TestCase):
         self.assertIn('id="review-question-1-quote-1-panel"', rendered)
         answer_html, sidebar_html = rendered.split('<aside class="review-side"')
         self.assertNotIn("说明了原始输入", answer_html)
-        self.assertIn("说明了原始输入", sidebar_html)
-        self.assertIn("position:fixed;top:72px;right:16px", rendered)
+        self.assertIn("说明了<strong>原始输入</strong>", sidebar_html)
+        self.assertIn("transform:translateX(100%)", rendered)
+        self.assertIn("完整参考回答", answer_html)
+        self.assertIn("局部参考答案", sidebar_html)
+        self.assertIn("text-decoration-thickness:2px", rendered)
         self.assertIn('id="review-close-note" aria-label="收起旁批" checked', rendered)
         self.assertIn("&lt;script&gt;", rendered)
         self.assertNotIn("<script>", rendered)

@@ -37,7 +37,11 @@ class Turn(TypedDict):
 class Annotation(TypedDict):
     kind: str
     quote: str
-    analysis: str
+    analysis: NotRequired[str]
+    intent: NotRequired[str]
+    strength: NotRequired[str]
+    weakness: NotRequired[str]
+    reference: NotRequired[str]
     fix: str
     offset: int
 

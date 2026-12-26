@@ -1,10 +1,12 @@
+import re
 from html import escape
 
 
 STYLE = """
 <style>
 .review-group {margin:24px 0 12px;}
-.review-layout {display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:24px;align-items:start;}
+.review-layout {--review-width:350px;width:100%;max-width:100%;transition:max-width .22s ease;}
+.review-layout:has(.review-choice:not(.review-close):checked) {max-width:calc(100% - var(--review-width));}
 .review-grid {margin-bottom:24px;scroll-margin-top:72px;}
 .review-grid article,.review-note {background:#fff;border:1px solid #e6e9ed;border-radius:8px;padding:20px;}
 .review-grid article {min-width:0;}
@@ -15,21 +17,23 @@ STYLE = """
 .review-note {padding:14px;}
 .review-note blockquote {margin:8px 0;color:#59626e;}
 .review-note p {margin:6px 0;}
-.review-side {position:sticky;top:72px;}
-.review-side .review-note {max-height:calc(100vh - 110px);overflow:auto;}
+.review-side {position:fixed;z-index:20;inset:60px 0 0 auto;width:var(--review-width);max-width:78vw;background:#fff;border-left:1px solid #e6e9ed;transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility .22s;display:flex;flex-direction:column;}
+.review-layout:has(.review-choice:not(.review-close):checked) .review-side {transform:translateX(0);visibility:visible;}
+.review-side-head {display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #e6e9ed;}
+.review-side-content {overflow:auto;padding:12px 16px;}
 .review-choice {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
-.review-trigger {cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;}
-.review-trigger:hover {background:#f0f5fa;}
-.review-dismiss {cursor:pointer;color:#3d6fa8;}
-.review-note,.review-hint {display:none;}
-.review-gap {color:#874b16;}
-.review-strength {color:#2c6749;}
-@media(max-width:1100px) {
-  .review-layout {display:block;}
-  .review-side {position:fixed;top:72px;right:16px;width:min(340px,calc(100vw - 32px));z-index:20;}
-  .review-side .review-note {box-shadow:0 4px 20px #1f232833;}
-  .review-side .review-hint {display:none!important;}
-}
+.review-trigger {cursor:pointer;text-decoration:underline;text-decoration-color:#3d6fa8;text-decoration-thickness:2px;text-underline-offset:4px;}
+.review-trigger.review-gap {text-decoration-color:#874b16;}
+.review-trigger.review-strength {text-decoration-color:#2c6749;}
+.review-trigger:hover {text-decoration-thickness:3px;}
+.review-dismiss {cursor:pointer;color:#3d6fa8;padding:2px 8px;border:1px solid #e6e9ed;border-radius:6px;}
+.review-note {display:none;}
+.review-tag.review-gap {color:#874b16;}
+.review-tag.review-strength {color:#2c6749;}
+.review-reference {background:#f0f5fa;border-radius:6px;padding:8px 12px;}
+@media(max-width:950px) {.review-layout {--review-width:280px;}}
+@media(max-width:680px) {.review-layout:has(.review-choice:not(.review-close):checked) {max-width:100%;}}
+@media(prefers-reduced-motion:reduce) {.review-layout,.review-side {transition:none;}}
 </style>
 """
 
@@ -44,14 +48,29 @@ def annotations_for(answer, items):
             cursor = offset + len(quote)
 
 
-def note(item, number):
-    kind = item["kind"]
-    color = {"优点": "review-strength", "缺口": "review-gap"}.get(kind, "")
-    fix = f'<p><strong>局部改法</strong> {escape(item["fix"])}</p>' if item["fix"] else ""
-    return (
-        f'<strong class="{color}">{number} {escape(kind)}</strong>'
-        f'<blockquote>{escape(item["quote"])}</blockquote><p>{escape(item["analysis"])}</p>{fix}'
+def emphasized(text):
+    parts = re.split(r"(\*\*[^*\n]+\*\*)", text)
+    return "".join(
+        f"<strong>{escape(part[2:-2])}</strong>" if index % 2 else escape(part)
+        for index, part in enumerate(parts)
     )
+
+
+def note(item, number):
+    fields = (
+        ("推测的考察点", item.get("intent")),
+        ("优点", item.get("strength")),
+        ("缺点", item.get("weakness")),
+        ("改进建议", item.get("fix")),
+        ("局部参考答案", item.get("reference")),
+    )
+    if "analysis" in item:
+        fields = (("具体评价", item["analysis"]), ("改进建议", item.get("fix")))
+    details = "".join(
+        f"<section><h4>{label}</h4><p>{emphasized(value)}</p></section>"
+        for label, value in fields if value
+    )
+    return f'<strong>{number} · {escape(item["kind"])}</strong><blockquote>{escape(item["quote"])}</blockquote>{details}'
 
 
 def review_html(data):
@@ -61,7 +80,7 @@ def review_html(data):
     output, sidebar, rules = [], [], []
     group = "review-selected-note"
     close_id = "review-close-note"
-    close = f'<label class="review-dismiss" for="{close_id}">收起旁批</label>'
+    close = f'<label class="review-dismiss" for="{close_id}">关闭</label>'
     previous_focus = None
     for item in result["items"]:
         turn = answers[item["turn_id"]]
@@ -81,16 +100,17 @@ def review_html(data):
             offset = annotation["offset"]
             quote = annotation["quote"]
             quote_anchor = f"{anchor}-quote-{number}"
+            color = {"优点": "review-strength", "缺口": "review-gap"}.get(annotation["kind"], "")
             body.append(escape(answer[cursor:offset]))
             body.append(
                 f'<input class="review-choice" type="radio" name="{group}" id="{quote_anchor}">'
-                f'<label class="review-trigger" for="{quote_anchor}">{escape(quote)}'
+                f'<label class="review-trigger {color}" for="{quote_anchor}">{escape(quote)}'
                 f'<sup> {number}</sup></label>'
             )
             details = note(annotation, number)
-            sidebar.append(f'<div class="review-note" id="{quote_anchor}-panel">{details}{close}</div>')
+            sidebar.append(f'<div class="review-note" id="{quote_anchor}-panel">{details}</div>')
             rules.append(
-                f'#{quote_anchor}:checked + label {{background:#cbe2fb;}}'
+                f'#{quote_anchor}:checked + label {{text-decoration-thickness:3px;}}'
                 f'#{quote_anchor}:focus-visible + label {{outline:2px solid #3d6fa8;}}'
                 f'.review-layout:has(#{quote_anchor}:checked) #{quote_anchor}-panel {{display:block;}}'
             )
@@ -98,12 +118,12 @@ def review_html(data):
         body.append(escape(answer[cursor:]))
 
         intent = item.get("intent")
-        intent_html = f'<h4>考察意图</h4><p>{escape(intent)}</p>' if intent else ""
+        intent_html = f'<h4>考察意图</h4><p>{emphasized(intent)}</p>' if intent else ""
         related = anchors.get(item.get("related_turn_id"))
         related_html = f'<p><a href="#{related}">查看补充信息的追问</a></p>' if related else ""
         reference = item.get("reference")
         reference_html = (
-            f"<details><summary>参考答法</summary><p>{escape(reference)}</p></details>" if reference else ""
+            f'<h4>完整参考回答</h4><p class="review-reference">{emphasized(reference)}</p>' if reference else ""
         )
         kind = "追问" if turn["depth"] else "主问题"
         output.append(f"""
@@ -111,23 +131,22 @@ def review_html(data):
   <article>
     <small>{kind}</small><h3>{escape(turn["question"])}</h3>{intent_html}
     <h4>回答原文</h4><div class="review-answer">{''.join(body)}</div>
-    <h4>整体评价</h4><p>{escape(item["observation"])}</p>{related_html}
-    <h4>改进方向</h4><p>{escape(item["suggestion"])}</p>
+    <h4>整体评价</h4><p>{emphasized(item["observation"])}</p>{related_html}
+    <h4>改进方向</h4><p>{emphasized(item["suggestion"])}</p>
     {reference_html}
   </article>
 </section>""")
     if not sidebar:
         return STYLE + "".join(output)
     rules.append(
-        f'.review-layout:has(#{close_id}:checked) .review-hint {{display:block;}}'
         f'.review-layout:has(#{close_id}:focus-visible) .review-side {{outline:2px solid #3d6fa8;}}'
     )
     return (
         STYLE + "<style>" + "".join(rules) + "</style>"
         '<div class="review-layout"><div>'
-        f'<input class="review-choice" type="radio" name="{group}" id="{close_id}" '
+        f'<input class="review-choice review-close" type="radio" name="{group}" id="{close_id}" '
         'aria-label="收起旁批" checked>' + "".join(output) + '</div>'
         '<aside class="review-side" aria-label="侧边旁批">'
-        '<p class="review-hint">点击回答中的标注查看旁批。</p>'
-        + "".join(sidebar) + '</aside></div>'
+        f'<div class="review-side-head"><strong>旁批详情</strong>{close}</div>'
+        '<div class="review-side-content">' + "".join(sidebar) + '</div></aside></div>'
     )
