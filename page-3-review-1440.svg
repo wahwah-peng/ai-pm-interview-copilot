@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2797" viewBox="0 0 1440 2797">
+<rect x="0" y="0" width="1440" height="2797" fill="#F6F7F9"/>
+<g id="topbar">
+<rect x="0" y="0" width="1440" height="60" fill="#FFFFFF"/>
+<line x1="0" y1="60" x2="1440" y2="60" stroke="#E6E9ED" stroke-width="1"/>
+<text x="240" y="36" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600" fill="#1F2328">AI 面试项目深挖助手</text>
+<g id="steps">
+<circle cx="896.6" cy="30" r="10" fill="#FFFFFF" stroke="#D9DEE4" stroke-width="1"/>
+<text x="896.6" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="middle">1</text>
+<text x="914.6" y="35" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#8B94A0">准备练习</text>
+<text x="985.9" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#C6CCD3" text-anchor="middle">→</text>
+<circle cx="1011.3" cy="30" r="10" fill="#FFFFFF" stroke="#D9DEE4" stroke-width="1"/>
+<text x="1011.3" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="middle">2</text>
+<text x="1029.3" y="35" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#8B94A0">模拟面试</text>
+<text x="1100.6" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#C6CCD3" text-anchor="middle">→</text>
+<circle cx="1126.0" cy="30" r="10" fill="#3D6FA8"/>
+<text x="1126.0" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="1144.0" y="35" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500" fill="#1F2328">面试复盘</text>
+</g>
+</g>
+<g id="page-heading">
+<text x="240" y="119.4" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" font-weight="600" fill="#1F2328">面试复盘</text>
+<text x="240" y="152.9" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#59626E">本轮覆盖 2 个考察点，共 3 道已回答题目。先看下次要练什么，再逐题回看正文与旁批。</text>
+</g>
+<g id="priority-card">
+<rect x="240" y="192" width="960" height="174" fill="#FFFFFF" stroke="#CFDEED" stroke-width="1" rx="8"/>
+<circle cx="271" cy="226" r="3" fill="#3D6FA8"/>
+<text x="280" y="229.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#3D6FA8">下次优先练习</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="500" fill="#1F2328">
+<tspan x="268" y="267.1">用一分钟重讲拍照那一次：说完系统提示之后，紧接着交代你从哪个入口核对设备实际状态，</tspan>
+<tspan x="268" y="295.1">以及看到什么才算复测通过。</tspan>
+</text>
+<text x="268" y="334.9" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#59626E">建议时长 1 分钟　·　针对缺口：核对入口与判断依据交代不清</text>
+</g>
+<g id="point-1-header">
+<text x="240" y="418.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">考察点 1 / 2</text>
+<text x="318.24" y="419.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600" fill="#1F2328">版本对照与判断依据</text>
+<text x="1200" y="418.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">1 道主问题 · 1 道追问</text>
+</g>
+<g id="qa-card-q1">
+<rect x="240" y="444" width="960" height="746" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<text x="268" y="481.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">Q1</text>
+<rect x="1120" y="468" width="52" height="20" fill="#F1F3F5" rx="4"/>
+<text x="1146.0" y="482.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E" text-anchor="middle">主问题</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="500" fill="#1F2328">
+<tspan x="268" y="519.1">选一次你亲自做过的提示词对照，你依据什么判断两版表现有差异？</tspan>
+</text>
+<text x="268" y="561.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">考察意图</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="592.2">对应 JD 里「能独立完成 badcase 分析，并把结论依据讲清楚」，考察你能</tspan>
+<tspan x="268" y="616.2">否给出可复核的比较条件，而不是只报一个总通过率。</tspan>
+</text>
+<text x="268" y="657.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">回答原文</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="688.2">两版我都用同一批用例跑过，输入和工具返回保持一致。</tspan>
+</text>
+<rect x="265" y="705" width="160" height="20" fill="#F0F5FA" rx="2"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="712.2">新版在长尾场景过得更多，我没有细说是哪一类场景。</tspan>
+</text>
+<circle cx="443" cy="715" r="8" fill="#3D6FA8"/>
+<text x="443" y="719" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="736.2">但有一条工具超时的时候，它直接回复了“已为您保存备注”。</tspan>
+</text>
+<rect x="265" y="753" width="132" height="20" fill="#F0F5FA" rx="2"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="760.2">我把它标为不可接受，旧版这条会转人工，所以新版先不上线。</tspan>
+</text>
+<circle cx="415" cy="763" r="8" fill="#3D6FA8"/>
+<text x="415" y="767" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="268" y="801.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">整体评价</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="832.2">回答给出了比较条件（同批用例、输入与工具返回一致）和一条否决理由，方向是对的。</tspan>
+<tspan x="268" y="856.2">缺口在于长尾场景的提升没有口径和数量，考官无法判断它是否足以抵消那条</tspan>
+<tspan x="268" y="880.2">错误承诺类失败。</tspan>
+</text>
+<text x="268" y="914.9" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="500" fill="#3D6FA8">追问 Q2 补足了核对入口 →</text>
+<text x="268" y="955.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">改进方向</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="986.2">下次先讲比较条件，再给两组数字（高频组、长尾组各自的通过率变化，<tspan fill="#3D6FA8" font-weight="500">待补</tspan>），</tspan>
+<tspan x="268" y="1010.2">最后落到否决项：出现错误承诺类失败就不上线。</tspan>
+</text>
+<g id="answer-open">
+<text x="268" y="1051.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">参考答法</text>
+<text x="828" y="1051.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">收起</text>
+<path d="M 788 1050.5 L 792 1045.5 L 796 1050.5 Z" fill="#8B94A0"/>
+<rect x="268" y="1066" width="560" height="100" fill="#F0F5FA" stroke="#CFDEED" stroke-width="1" rx="8"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="284" y="1096.2">我按同输入、同模型版本、同工具返回比较两版（<tspan fill="#3D6FA8" font-weight="500">待补</tspan> 用例分组数量）。</tspan>
+<tspan x="284" y="1120.2">新版在长尾组通过率更高，但出现一条错误承诺类失败，我按一票否决先不采</tspan>
+<tspan x="284" y="1144.2">用，补上返回校验与兜底话术后再灰度（<tspan fill="#3D6FA8" font-weight="500">待补</tspan> 灰度比例与观察周期）。</tspan>
+</text>
+</g>
+<g id="note-rail">
+<text x="860" y="657.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">侧边旁批 · 2 条</text>
+<g id="note-1">
+<rect x="860" y="672" width="312" height="192" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<circle cx="882" cy="694" r="8" fill="#3D6FA8"/>
+<text x="882" y="698" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="900" y="684" width="64" height="20" fill="#F1F3F5" rx="4"/>
+<text x="932.0" y="698.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#59626E" text-anchor="middle">表述不清</text>
+<rect x="874" y="712" width="2" height="40" fill="#D9DEE4"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E">
+<tspan x="886" y="725.6">引用原文　“新版在长尾场景过得更</tspan>
+<tspan x="886" y="745.6">多”</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#1F2328">
+<tspan x="874" y="772.9">“过得更多”没有给出场景口径和</tspan>
+<tspan x="874" y="794.9">数量，无法与那条错误承诺做权重比较。</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#59626E">
+<tspan x="874" y="822.9"><tspan font-size="12" fill="#8B94A0" font-weight="500">改法</tspan>补上口径与数字：长尾组共 96 条，</tspan>
+<tspan x="874" y="844.9">新版多通过 7 条（<tspan fill="#3D6FA8" font-weight="500">待补</tspan> 实际数字）。</tspan>
+</text>
+</g>
+<g id="note-2">
+<rect x="860" y="876" width="312" height="194" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<circle cx="882" cy="898" r="8" fill="#3D6FA8"/>
+<text x="882" y="902" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="900" y="888" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="920.0" y="902.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#A9662B" text-anchor="middle">缺口</text>
+<rect x="874" y="916" width="2" height="20" fill="#D9DEE4"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E">
+<tspan x="886" y="929.6">引用原文　“我把它标为不可接受”</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#1F2328">
+<tspan x="874" y="956.9">只给出结论，没有说明判定标准来自</tspan>
+<tspan x="874" y="978.9">哪条规则，考官无法复现你的取舍。</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#59626E">
+<tspan x="874" y="1006.9"><tspan font-size="12" fill="#8B94A0" font-weight="500">改法</tspan>写明标准来源：团队把未经校验的肯</tspan>
+<tspan x="874" y="1028.9">定答复列为不可接受错误（<tspan fill="#3D6FA8" font-weight="500">待补</tspan> 规则</tspan>
+<tspan x="874" y="1050.9">出处）。</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="qa-card-q2">
+<rect x="240" y="1210" width="960" height="640" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<text x="268" y="1247.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">Q2</text>
+<rect x="1132" y="1234" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="1152.0" y="1248.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E" text-anchor="middle">追问</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="500" fill="#1F2328">
+<tspan x="268" y="1285.1">那次你怎么确认记录实际有没有保存？</tspan>
+</text>
+<text x="268" y="1327.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">考察意图</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="1358.2">追问引用你上一轮里“已为您保存备注”这句，考察你会不会去核对系统反馈</tspan>
+<tspan x="268" y="1382.2">之外的实际状态，而不是采信界面提示。</tspan>
+</text>
+<text x="268" y="1423.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">回答原文</text>
+<rect x="265" y="1447" width="244" height="20" fill="#F0F5FA" rx="2"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="1454.2">我去镜端相册看了那条订单的备注字段，没有写入内容。</tspan>
+</text>
+<circle cx="527" cy="1457" r="8" fill="#3D6FA8"/>
+<text x="527" y="1461" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="265" y="1471" width="454" height="20" fill="#F0F5FA" rx="2"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="1478.2">当时两版详情还要回查，我没法断定是新版引入的还是本来就有的问题。</tspan>
+</text>
+<circle cx="737" cy="1481" r="8" fill="#3D6FA8"/>
+<text x="737" y="1485" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="268" y="1519.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">整体评价</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="1550.2">追问补上了首答缺的核对入口：你说清去哪里看、看到什么状态。</tspan>
+<tspan x="268" y="1574.2">版本差异这一项按你的说明留作<tspan fill="#3D6FA8" font-weight="500">待补</tspan>，不据此判定哪一版更好。</tspan>
+</text>
+<text x="268" y="1615.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">改进方向</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="1646.2">下次把「去哪里核对 → 看到什么 → 因此哪一步不通过」连成一句讲完，</tspan>
+<tspan x="268" y="1670.2">再说清哪些结论当下无法给出、打算怎么补。</tspan>
+</text>
+<g id="answer-closed">
+<text x="268" y="1711.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">参考答法</text>
+<text x="828" y="1711.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">展开</text>
+<path d="M 788 1705.5 L 796 1705.5 L 792 1710.5 Z" fill="#8B94A0"/>
+<text x="268" y="1739.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">展开后显示示例答法与待补项。</text>
+</g>
+<g id="note-rail">
+<text x="860" y="1423.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">侧边旁批 · 2 条</text>
+<g id="note-1">
+<rect x="860" y="1438" width="312" height="142" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<circle cx="882" cy="1460" r="8" fill="#3D6FA8"/>
+<text x="882" y="1464" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="900" y="1450" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="920.0" y="1464.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#3F7A5C" text-anchor="middle">优点</text>
+<rect x="874" y="1478" width="2" height="40" fill="#D9DEE4"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E">
+<tspan x="886" y="1491.6">引用原文　“我去镜端相册看了那条订</tspan>
+<tspan x="886" y="1511.6">单的备注字段”</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#1F2328">
+<tspan x="874" y="1538.9">这是实际状态核对，没有停在界面提</tspan>
+<tspan x="874" y="1560.9">示上，正是这道题要看的动作。</tspan>
+</text>
+</g>
+<g id="note-2">
+<rect x="860" y="1592" width="312" height="234" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<circle cx="882" cy="1614" r="8" fill="#3D6FA8"/>
+<text x="882" y="1618" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="900" y="1604" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="920.0" y="1618.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#A9662B" text-anchor="middle">缺口</text>
+<rect x="874" y="1632" width="2" height="60" fill="#D9DEE4"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E">
+<tspan x="886" y="1645.6">引用原文　“当时两版详情还要回查，</tspan>
+<tspan x="886" y="1665.6">我没法断定是新版引入的还是本来</tspan>
+<tspan x="886" y="1685.6">有的问题”</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#1F2328">
+<tspan x="874" y="1712.9">说明无法下结论是对的，但缺少回查</tspan>
+<tspan x="874" y="1734.9">的时间点与责任人，判断停在半途。</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#59626E">
+<tspan x="874" y="1762.9"><tspan font-size="12" fill="#8B94A0" font-weight="500">改法</tspan>补一句后续动作：当天向算法同学要</tspan>
+<tspan x="874" y="1784.9">两版的工具返回日志再定论（<tspan fill="#3D6FA8" font-weight="500">待补</tspan></tspan>
+<tspan x="874" y="1806.9">是否已执行）。</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="point-2-header">
+<text x="240" y="1898.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">考察点 2 / 2</text>
+<text x="318.24" y="1899.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="600" fill="#1F2328">设备实际状态核对</text>
+<text x="1200" y="1898.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">1 道主问题 · 0 道追问</text>
+</g>
+<g id="qa-card-q3">
+<rect x="240" y="1924" width="960" height="564" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<text x="268" y="1961.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">Q3</text>
+<rect x="1120" y="1948" width="52" height="20" fill="#F1F3F5" rx="4"/>
+<text x="1146.0" y="1962.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E" text-anchor="middle">主问题</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="17" font-weight="500" fill="#1F2328">
+<tspan x="268" y="1999.1">有一次拍照提示与设备实际结果不一致，你怎么确认设备</tspan>
+<tspan x="268" y="2027.1">到底有没有完成拍摄？</tspan>
+</text>
+<text x="268" y="2069.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">考察意图</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="2100.2">判断你能否独立核对系统反馈与实际设备状态，而不是只复述界面提示。</tspan>
+</text>
+<text x="268" y="2141.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">回答原文</text>
+<rect x="405" y="2165" width="188" height="20" fill="#F0F5FA" rx="2"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="2172.2">助手提示拍照成功，但我检查设备后没找到新照片。</tspan>
+</text>
+<circle cx="611" cy="2175" r="8" fill="#3D6FA8"/>
+<text x="611" y="2179" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="2196.2">我以为是同步延迟，等了一会儿还是没有，就反馈给了测试同学。</tspan>
+</text>
+<text x="268" y="2237.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">整体评价</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="2268.2">回答交代了系统提示与观察结果之间的差异。首答没有讲清检查入口，</tspan>
+<tspan x="268" y="2292.2">考官暂时无法判断这条证据是否成立。</tspan>
+</text>
+<text x="268" y="2333.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">改进方向</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="268" y="2364.2">下次按「系统提示 → 核对入口 → 看到的实际状态 → 复测通过条件」</tspan>
+<tspan x="268" y="2388.2">组织重答，优先把核对入口和观察结果讲清。</tspan>
+</text>
+<g id="answer-closed">
+<text x="268" y="2429.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">参考答法</text>
+<text x="828" y="2429.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">展开</text>
+<path d="M 788 2423.5 L 796 2423.5 L 792 2428.5 Z" fill="#8B94A0"/>
+<text x="268" y="2457.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">展开后显示示例答法与待补项。</text>
+</g>
+<g id="note-rail">
+<text x="860" y="2141.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">侧边旁批 · 1 条</text>
+<g id="note-1">
+<rect x="860" y="2156" width="312" height="236" fill="#FFFFFF" stroke="#E6E9ED" stroke-width="1" rx="8"/>
+<circle cx="882" cy="2178" r="8" fill="#3D6FA8"/>
+<text x="882" y="2182" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="900" y="2168" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="920.0" y="2182.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#A9662B" text-anchor="middle">缺口</text>
+<rect x="874" y="2196" width="2" height="40" fill="#D9DEE4"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E">
+<tspan x="886" y="2209.6">引用原文　“我检查设备后没找到新</tspan>
+<tspan x="886" y="2229.6">照片”</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#1F2328">
+<tspan x="874" y="2256.9">“检查设备”没有指出核对入口，考</tspan>
+<tspan x="874" y="2278.9">官无法判断你看的是镜端相册、本地</tspan>
+<tspan x="874" y="2300.9">目录还是复拍验证。</tspan>
+</text>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#59626E">
+<tspan x="874" y="2328.9"><tspan font-size="12" fill="#8B94A0" font-weight="500">改法</tspan>换成具体入口：打开镜端相册最新一</tspan>
+<tspan x="874" y="2350.9">页，确认没有新增文件（<tspan fill="#3D6FA8" font-weight="500">待补</tspan> 实际</tspan>
+<tspan x="874" y="2372.9">入口名称）。</tspan>
+</text>
+</g>
+</g>
+</g>
+<g id="actions">
+<rect x="1086" y="2520" width="114" height="40" fill="#3D6FA8" rx="8"/>
+<text x="1143.0" y="2545.04" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500" fill="#FFFFFF" text-anchor="middle">开始新练习</text>
+</g>
+<line x1="240" y1="2608" x2="1200" y2="2608" stroke="#E6E9ED" stroke-width="1"/>
+<text x="240" y="2633.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">局部状态 · 面试复盘</text>
+<g id="state-note-focus">
+<text x="240" y="2661.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">旁批定位态</text>
+<rect x="377" y="2685" width="188" height="20" fill="#CFDEED" rx="2"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="240" y="2692.2">助手提示拍照成功，但我检查设备后没找到新照片。</tspan>
+</text>
+<circle cx="583" cy="2695" r="8" fill="#3D6FA8"/>
+<text x="583" y="2699" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="240" y="2721.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">点击右侧旁批后，对应原句以浅蓝底标出。</text>
+</g>
+<g id="state-error">
+<text x="730" y="2661.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#8B94A0">复盘生成失败</text>
+<rect x="730" y="2676" width="470" height="37" fill="#FDF6F5" stroke="#EAC9C5" stroke-width="1" rx="8"/>
+<text x="746" y="2698" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#8A3A32">复盘生成失败，本次问答记录已保留。</text>
+<text x="1145.0" y="2699.2" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="500" fill="#3D6FA8" text-anchor="middle">重试生成复盘</text>
+<text x="730" y="2734.6" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">重试只重新生成反馈，不会改动已提交的回答。</text>
+</g>
+</svg>

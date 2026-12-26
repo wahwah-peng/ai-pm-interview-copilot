@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1112" viewBox="0 0 1024 1112">
+<rect x="0" y="0" width="1024" height="1112" fill="#F6F7F9"/>
+<g id="topbar">
+<rect x="0" y="0" width="1024" height="60" fill="#FFFFFF"/>
+<line x1="0" y1="60" x2="1024" y2="60" stroke="#E6E9ED" stroke-width="1"/>
+<text x="32" y="36" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600" fill="#1F2328">AI 面试项目深挖助手</text>
+<g id="steps">
+<circle cx="688.6" cy="30" r="10" fill="#3D6FA8"/>
+<text x="688.6" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="706.6" y="35" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500" fill="#1F2328">准备练习</text>
+<text x="777.9" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#C6CCD3" text-anchor="middle">→</text>
+<circle cx="803.3" cy="30" r="10" fill="#FFFFFF" stroke="#D9DEE4" stroke-width="1"/>
+<text x="803.3" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="middle">2</text>
+<text x="821.3" y="35" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#8B94A0">模拟面试</text>
+<text x="892.6" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#C6CCD3" text-anchor="middle">→</text>
+<circle cx="918.0" cy="30" r="10" fill="#FFFFFF" stroke="#D9DEE4" stroke-width="1"/>
+<text x="918.0" y="34.5" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="middle">3</text>
+<text x="936.0" y="35" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#8B94A0">面试复盘</text>
+</g>
+</g>
+<g id="page-heading">
+<text x="32" y="99" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="28" font-weight="600" fill="#1F2328">准备练习</text>
+<text x="32" y="133" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="400" fill="#59626E">粘贴一段项目经历和目标岗位 JD，开始一次专项练习。</text>
+</g>
+<g id="field-project">
+<text x="32" y="187" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500" fill="#1F2328">项目经历</text>
+<rect x="96.0" y="172" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="116.0" y="186.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E" text-anchor="middle">必填</text>
+<text x="992" y="187" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">213 字</text>
+<text x="32" y="210" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">请使用脱敏材料，避免出现真实客户名称与内部数据。</text>
+<rect x="32" y="224" width="928" height="260" fill="#FFFFFF" stroke="#D9DEE4" stroke-width="1" rx="8"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="48" y="251">智能客服 Agent 评测平台（实习项目）</tspan>
+<tspan x="48" y="275">负责对话链路的评测集建设与回归执行，覆盖意图识别、工具调用、兜底回复三类场景。</tspan>
+<tspan x="48" y="299">搭建 320 条人工标注用例，按业务频次分成高频与长尾两组，每条用例补充期望调用工具与验收标准。</tspan>
+<tspan x="48" y="323">设计两版提示词的对照实验，固定模型版本、温度与工具返回，逐条比对结果并记录差异。</tspan>
+<tspan x="48" y="347">发现新版在工具超时仍向用户回复“已保存”，推动加入返回校验与兜底话术。</tspan>
+<tspan x="48" y="371">每周输出评测报告，统计通过率变化与失败归因，供算法同学定位问题。</tspan>
+</text>
+</g>
+<g id="field-jd">
+<text x="32" y="519" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500" fill="#1F2328">目标岗位 JD</text>
+<rect x="115.6" y="504" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="135.6" y="518.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#59626E" text-anchor="middle">必填</text>
+<text x="992" y="519" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">152 字</text>
+<text x="32" y="542" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0">可粘贴岗位描述原文，无需整理格式。</text>
+<rect x="32" y="556" width="928" height="260" fill="#FFFFFF" stroke="#D9DEE4" stroke-width="1" rx="8"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="48" y="583">AI 产品经理实习生（Agent 方向）</tspan>
+<tspan x="48" y="607">参与对话式产品的能力规划与迭代，负责评测指标的定义与跟踪。</tspan>
+<tspan x="48" y="631">与算法、工程协作，推动模型能力与业务需求对齐。</tspan>
+<tspan x="48" y="655">要求：熟悉大模型与 Agent 的基本工作原理，能独立完成 badcase 分析，并把结论依据讲清楚。</tspan>
+<tspan x="48" y="679">加分项：有评测集建设或对照实验经验，能在追问下守住自己的判断标准。</tspan>
+</text>
+</g>
+<g id="field-company">
+<text x="32" y="851" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500" fill="#1F2328">公司业务背景（选填）</text>
+<rect x="180.0" y="836" width="40" height="20" fill="#F1F3F5" rx="4"/>
+<text x="200.0" y="850.3" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="middle">选填</text>
+<text x="992" y="851" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="400" fill="#8B94A0" text-anchor="end">58 字</text>
+<rect x="32" y="864" width="928" height="120" fill="#FFFFFF" stroke="#D9DEE4" stroke-width="1" rx="8"/>
+<text font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="400" fill="#1F2328">
+<tspan x="48" y="891">公司面向电商商家提供客服自动化工具，主要场景是售后咨询与订单查询。当前重点是降低人工转接率，同时避免错误承诺类回复。</tspan>
+</text>
+</g>
+<g id="actions">
+<rect x="892" y="1016" width="100" height="40" fill="#3D6FA8" rx="8"/>
+<text x="942.0" y="1041.04" font-family="Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="500" fill="#FFFFFF" text-anchor="middle">开始练习</text>
+</g>
+</svg>
