@@ -29,14 +29,14 @@ NAVIGATION_STYLE = """
 <style>
 body:has(.workbench-switch[open]) {--workbench-nav:208px;}
 body:has(.workbench-switch:not([open])) {--workbench-nav:60px;}
-body:has(.workbench-current) [data-testid="stMain"] {
+body:has(.workbench-switch) [data-testid="stMain"] {
     margin-left:var(--workbench-nav);
     width:calc(100% - var(--workbench-nav));
     max-width:calc(100% - var(--workbench-nav));
     min-width:0;
     box-sizing:border-box;
 }
-body:has(.workbench-current) [data-testid="stMainBlockContainer"] {
+body:has(.workbench-switch) [data-testid="stMainBlockContainer"] {
     width:100%; min-width:0; box-sizing:border-box;
     padding-inline:clamp(12px, 3vw, 40px);
 }
@@ -52,13 +52,9 @@ body:has(.workbench-current) [data-testid="stMainBlockContainer"] {
 .workbench-switch summary::-webkit-details-marker {display:none;}
 .workbench-switch summary:focus-visible {outline:2px solid #3d6fa8;outline-offset:-2px;}
 .workbench-switch:not([open]) .workbench-label,
-.workbench-switch:not([open]) + .workbench-current .workbench-label {display:none;}
-.workbench-current {
-    margin-top:12px;
-    display:flex;align-items:center;justify-content:center;gap:10px;
-    min-height:42px;padding:6px 4px;border-radius:7px;background:#e8f0fb;
-    color:#244e7d;font-weight:600;
-}
+body:has(.workbench-switch:not([open])) .st-key-workbench-links [data-testid="stMarkdownContainer"] {display:none;}
+.st-key-workbench-links {position:fixed;top:7.5rem;left:8px;width:calc(var(--workbench-nav) - 16px);
+    z-index:21;min-width:0;box-sizing:border-box;}
 .st-key-prep-materials {container-type:inline-size;}
 @container (max-width: 640px) {
     .st-key-prep-materials [data-testid="stHorizontalBlock"] {flex-direction:column;}
@@ -70,7 +66,6 @@ body:has(.workbench-current) [data-testid="stMainBlockContainer"] {
 @media(max-width:580px) {
     body:has(.workbench-switch[open]) {--workbench-nav:112px;}
     body:has(.workbench-switch:not([open])) {--workbench-nav:52px;}
-    .workbench-current {font-size:12px;gap:4px;}
 }
 </style>
 <aside class="workbench-nav" aria-label="工作台模块">
@@ -79,9 +74,6 @@ body:has(.workbench-current) [data-testid="stMainBlockContainer"] {
             <span aria-hidden="true">☰</span><strong class="workbench-label">面试工作台</strong>
         </summary>
     </details>
-    <div class="workbench-current" aria-current="page" aria-label="模拟面试" title="模拟面试">
-        <span aria-hidden="true">▷</span><span class="workbench-label">模拟面试</span>
-    </div>
 </aside>
 """
 
@@ -248,7 +240,7 @@ def render(workflow, demo):
         f"<b>{index + 1} {name}</b>" if index == step else f"{index + 1} {name}"
         for index, name in enumerate(steps)
     )
-    st.html(NAVIGATION_STYLE + STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
+    st.html(STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
     if demo:
         st.info("演示模式 · 使用固定题目与示例反馈，练习仅保存在当前会话。")
     if st.session_state.get("error"):
