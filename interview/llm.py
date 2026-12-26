@@ -13,7 +13,7 @@ class ModelError(Exception):
 
 
 def required_text(data, key):
-    value = data[key]
+    value = data.get(key) if isinstance(data, dict) else None
     if not isinstance(value, str) or not value.strip():
         raise ValueError(key)
     return value.strip()
@@ -40,7 +40,8 @@ class Model:
             self.url, json.dumps(body).encode(),
             headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
         )
-        with urlopen(request, timeout=90) as response:
+        timeout = 150 if instruction == prompts.REVIEW else 90
+        with urlopen(request, timeout=timeout) as response:
             content = json.load(response)["choices"][0]["message"]["content"]
         fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", content.strip(), re.S)
         return json.loads(fenced[1] if fenced else content)
@@ -57,6 +58,12 @@ class Model:
             except HTTPError as exc:
                 logging.warning("model %s failure HTTP %s", kind, exc.code)
                 exc.close()
+            except json.JSONDecodeError:
+                logging.warning("model %s failure invalid_json", kind)
+            except ValueError as exc:
+                fields = {"items", "turn_id", "intent", "observation", "suggestion", "priority"}
+                category = exc.args[0] if exc.args and isinstance(exc.args[0], str) and exc.args[0] in fields else "invalid_output"
+                logging.warning("model %s failure validation %s", kind, category)
             except Exception as exc:
                 logging.warning("model %s failure %s", kind, type(exc).__name__)
         raise ModelError(kind)
@@ -102,26 +109,34 @@ class Model:
 
     def review(self, materials, focuses, turns):
         def validate(data):
-            items = data["items"]
+            items = data.get("items") if isinstance(data, dict) else None
             if not isinstance(items, list) or len(items) != len(turns):
                 raise ValueError("items")
+            by_id = {}
+            for item in items:
+                turn_id = required_text(item, "turn_id")
+                if turn_id in by_id:
+                    raise ValueError("turn_id")
+                by_id[turn_id] = item
             feedback = []
-            for item, turn in zip(items, turns):
-                if item["turn_id"] != turn["id"]:
+            for turn in turns:
+                item = by_id.get(turn["id"])
+                if item is None:
                     raise ValueError("turn_id")
                 entry = {key: required_text(item, key) for key in (
-                    "turn_id", "intent", "observation", "suggestion", "reference"
+                    "turn_id", "intent", "observation", "suggestion"
                 )}
+                reference = item.get("reference")
+                entry["reference"] = reference.strip() if isinstance(reference, str) else ""
                 later = turns[len(feedback) + 1:]
                 related = item.get("related_turn_id")
                 entry["related_turn_id"] = related if not turn["depth"] and any(
                     other["id"] == related and other["focus"] == turn["focus"] and other["depth"]
                     for other in later
                 ) else None
-                entry["annotations"] = validated_annotations(item["annotations"], turn["answer"])
+                entry["annotations"] = validated_annotations(item.get("annotations"), turn["answer"])
                 feedback.append(entry)
             return {"schema_version": 1, "priority": required_text(data, "priority"), "items": feedback}
-
 
         return self.call("review", prompts.REVIEW, {
             "materials": materials, "focuses": focuses, "turns": turns,
@@ -130,7 +145,7 @@ class Model:
 
 def validated_annotations(items, answer):
     if not isinstance(items, list):
-        raise ValueError("annotations")
+        return []
     annotations = []
     for item in items:
         try:

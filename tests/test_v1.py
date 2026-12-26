@@ -39,3 +39,14 @@ class EvidenceTests(TestCase):
         self.assertNotIn("<script>", rendered)
         del data["review"]["items"][0]["annotations"]
         self.assertIn("整体评价", review_html(data))
+
+    def test_review_recovers_order_and_accepts_missing_optional_feedback(self):
+        model = Model("https://example.invalid/v1", "unused", "test")
+        turns = [{"id": str(i), "focus": 0, "depth": i, "answer": "原回答"} for i in range(2)]
+        items = [{"turn_id": turn["id"], "intent": "考察目的", "observation": "评价",
+                  "suggestion": "改进"} for turn in reversed(turns)]
+        items[0]["annotations"] = "格式不正确"
+        with patch.object(model, "request", return_value={"priority": "任务", "items": items}):
+            items = model.review(MATERIALS, [], turns)["items"]
+        self.assertEqual([item["turn_id"] for item in items], ["0", "1"])
+        self.assertEqual([item["annotations"] for item in items], [[], []])

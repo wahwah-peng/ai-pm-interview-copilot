@@ -86,6 +86,10 @@ def review_html(data):
         related = anchors.get(item.get("related_turn_id"))
         related_html = f'<p><a href="#{related}">查看补充信息的追问</a></p>' if related else ""
         sidebar_html = f'<aside class="review-side" aria-label="侧边旁批">{"".join(sidebar)}</aside>'
+        reference = item.get("reference")
+        reference_html = (
+            f"<details><summary>参考答法</summary><p>{escape(reference)}</p></details>" if reference else ""
+        )
         kind = "追问" if turn["depth"] else "主问题"
         output.append(f"""
 <section class="review-grid" id="{anchor}">
@@ -94,7 +98,7 @@ def review_html(data):
     <h4>回答原文</h4><div class="review-answer">{''.join(body)}</div>
     <h4>整体评价</h4><p>{escape(item["observation"])}</p>{related_html}
     <h4>改进方向</h4><p>{escape(item["suggestion"])}</p>
-    <details><summary>参考答法</summary><p>{escape(item["reference"])}</p></details>
+    {reference_html}
   </article>
   {sidebar_html}
 </section>""")
