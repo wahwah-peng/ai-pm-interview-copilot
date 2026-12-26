@@ -95,3 +95,8 @@ DATABASE_URL 必须属于该 Auth 项目。测试账号新练习记录为 test�
 - 退出会清空会话内个人状态。浏览器刷新后可能需要重新登录；账号下已提交的数据可重新查询。
 
 历史和错题的浏览筛选与详情切换在组件内进行，写入仍由服务端按验证后的身份处理。并发更新使用版本号，冲突后保留输入并提示重开条目。真实 Auth、数据库迁移和权限效果以线上验收为准。
+
+
+### 配置名称兼容与脱敏诊断
+
+SUPABASE_URL 也接受 NEXT_PUBLIC_SUPABASE_URL；SUPABASE_PUBLISHABLE_KEY 也接受 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY。同时填写时优先使用无前缀且非空的值。应用启动缺配置时只显示缺少的字段名称，不显示配置值。TEST_ACCOUNT_EMAIL 用于标识测试数据，不是登录依赖。
