@@ -1,0 +1,148 @@
+
+<style>
+#question-bank {container-type:inline-size;color:#1f2328;max-width:1000px;margin:auto;overflow-wrap:anywhere;}
+#question-bank [hidden]{display:none!important;}
+#question-bank h1{font-size:28px;line-height:1.35;margin:0;}
+#question-bank h2{font-size:17px;margin:0 0 6px;}
+#question-bank p{margin:0;}
+#question-bank .muted{color:#59626e;font-size:13px;}
+#question-bank .filters{display:grid;grid-template-columns:clamp(62px,calc(100cqw - 230px),168px) minmax(0,1fr) 60px;align-items:end;gap:clamp(4px,1.5cqw,14px);margin:22px 0 16px;}
+#question-bank .filters label{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:600;}
+#question-bank input,#question-bank select{width:100%;min-width:0;min-height:40px;border:1px solid #bac7d6;border-radius:6px;background:#fff;padding:6px;color:#1f2328;font:inherit;text-overflow:ellipsis;}
+#question-bank button{font:inherit;cursor:pointer;}
+#question-bank .primary,#question-bank .secondary{min-height:40px;padding:6px;border-radius:6px;border:1px solid #dce3eb;background:white;color:#244e7d;white-space:nowrap;}
+#question-bank .primary{background:#35689f;border-color:#35689f;color:white;}
+#question-bank .results,#question-bank .paper{border:1px solid #dce3eb;border-radius:8px;background:white;}
+#question-bank .results{margin-top:8px;overflow:hidden;}
+#question-bank .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:white;text-align:left;padding:16px;color:#1f2328;}
+#question-bank .row+.row{border-top:1px solid #dce3eb;}
+#question-bank .row:hover{background:#f5f8fc;}
+#question-bank .row strong{display:block;margin-bottom:4px;}
+#question-bank .chevron{color:#3d6fa8;font-size:20px;}
+#question-bank .empty,#question-bank .paper{padding:clamp(14px,4vw,28px);}
+#question-bank .empty button{margin-top:10px;}
+#question-bank .back{margin-bottom:14px;}
+#question-bank .paper h1{font-size:clamp(18px,3vw,24px);margin-bottom:8px;}
+#question-bank .paper section{border-top:1px solid #e6e9ed;margin-top:18px;padding-top:14px;}
+#question-bank .paper ul{padding-left:22px;margin:0;}
+#question-bank .paper details{background:#f1f5fa;border:1px solid #dce3eb;border-radius:6px;margin-top:18px;padding:10px 12px;}
+#question-bank summary{cursor:pointer;color:#244e7d;font-weight:650;}
+#question-bank details p{padding-top:8px;}
+#question-bank footer{margin-top:18px;padding-top:10px;border-top:1px solid #e6e9ed;}
+#question-bank :focus-visible{outline:2px solid #3d6fa8;outline-offset:-2px;}
+</style>
+<div id="question-bank" data-questions="__QUESTIONS__">
+<section id="list" aria-labelledby="title">
+    <h1 id="title">题库</h1>
+    <form class="filters" id="filters">
+      <label>考察能力<select id="ability"><option value="">全部能力</option></select></label>
+      <label class="search">搜索题目或能力<input id="query" type="search" placeholder="例如：拍照、风险取舍"></label>
+      <button class="primary" type="submit">搜索</button>
+    </form>
+    <p id="count" class="muted" aria-live="polite"></p>
+    <div class="results" id="results"></div>
+  </section>
+  <section id="detail" aria-labelledby="question" hidden>
+    <button class="secondary back" id="back" type="button">‹ 返回题库</button>
+    <article class="paper">
+      <h1 id="question" tabindex="-1"></h1>
+      <p class="muted" id="abilities"></p>
+      <section><h2>考察要点</h2><ul id="points"></ul></section>
+      <section><h2>回答思路</h2><p id="approach"></p></section>
+      <details id="reference"><summary>参考答案</summary><p id="answer"></p></details>
+      <footer id="source" class="muted"></footer>
+    </article>
+  </section>
+</div>
+<script>
+(() => {
+const root = document.getElementById("question-bank");
+const get = id => root.querySelector("#" + id);
+const questions = JSON.parse(root.dataset.questions);
+const abilityNames = new Map();
+questions.forEach(q => q.abilities.forEach(a => abilityNames.set(a.id, a.name)));
+for (const [id, name] of abilityNames) get("ability").add(new Option(name, id));
+const scrollArea = root.closest('[data-testid="stMain"]') || document.scrollingElement;
+const list = get("list"), detail = get("detail"), rows = get("results");
+let activeKeyword = "", lastFocus, lastScroll = 0;
+function matchesQuestion(item, ability, keyword) {
+  return (!ability || item.abilities.some(a => a.id === ability)) &&
+    [item.stem, ...item.abilities.flatMap(a => [a.name, a.title || ""])].some(value => value.toLowerCase().includes(keyword));
+}
+function renderList() {
+  const ability = get("ability").value;
+  const matches = questions.filter(item => matchesQuestion(item, ability, activeKeyword));
+  get("count").textContent = "共 " + matches.length + " 道题";
+  rows.replaceChildren();
+  for (const item of matches) {
+    const row = document.createElement("button");
+    row.className = "row";
+    row.type = "button";
+    const body = document.createElement("span");
+    const title = document.createElement("strong");
+    title.textContent = item.stem;
+    const meta = document.createElement("span");
+    meta.className = "muted";
+    meta.textContent = item.abilities.map(a => a.name).join("｜") + "｜" + item.source;
+    body.append(title, meta);
+    const arrow = document.createElement("span");
+    arrow.className = "chevron";
+    arrow.textContent = "›";
+    arrow.setAttribute("aria-hidden", "true");
+    row.append(body, arrow);
+    row.onclick = () => openQuestion(item, row);
+    rows.append(row);
+  }
+  if (!matches.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    const message = document.createElement("p");
+    message.textContent = "没有找到符合条件的题目。";
+    const reset = document.createElement("button");
+    reset.className = "secondary";
+    reset.type = "button";
+    reset.textContent = "清除筛选";
+    reset.onclick = () => {
+      get("filters").reset();
+      activeKeyword = "";
+      renderList();
+      get("ability").focus();
+    };
+    empty.append(message, reset);
+    rows.append(empty);
+  }
+}
+function openQuestion(item, row) {
+  lastFocus = row;
+  lastScroll = scrollArea.scrollTop;
+  get("question").textContent = item.stem;
+  get("abilities").textContent = "主要能力：" + item.abilities[0].name + (item.abilities.length > 1 ? "　次要能力：" + item.abilities.slice(1).map(a => a.name).join("、") : "");
+  get("points").replaceChildren(...item.points.map(point => {
+    const li = document.createElement("li");
+    li.textContent = point;
+    return li;
+  }));
+  get("approach").textContent = item.approach;
+  get("answer").textContent = item.answer;
+  get("source").textContent = "来源：" + item.source;
+  get("reference").open = false;
+  list.hidden = true;
+  detail.hidden = false;
+  scrollArea.scrollTo(0, 0);
+  get("question").focus({preventScroll:true});
+}
+get("back").onclick = () => {
+  detail.hidden = true;
+  list.hidden = false;
+  requestAnimationFrame(() => scrollArea.scrollTo(0, lastScroll));
+  lastFocus?.focus({preventScroll:true});
+};
+get("ability").onchange = renderList;
+get("filters").onsubmit = event => {
+  event.preventDefault();
+  activeKeyword = get("query").value.trim().toLowerCase();
+  renderList();
+};
+renderList();
+})();
+</script>

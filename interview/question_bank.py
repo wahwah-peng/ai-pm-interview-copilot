@@ -37,16 +37,3 @@ def published_questions(store):
             ORDER BY q.question_id
         """).fetchall()
     return [Question(*row) for row in rows]
-
-
-def filter_questions(questions, ability, keyword):
-    keyword = keyword.strip().casefold()
-    return [
-        question for question in questions
-        if (not ability or any(item["id"] == ability for item in question.abilities))
-        and (not keyword or any(keyword in text.casefold() for text in (
-            question.stem,
-            *(item["name"] for item in question.abilities),
-            *(item["title"] or "" for item in question.abilities),
-        )))
-    ]
