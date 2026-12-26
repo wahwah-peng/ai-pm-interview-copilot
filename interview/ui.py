@@ -27,8 +27,8 @@ nav b {color:#3D6FA8;}
 
 NAVIGATION_STYLE = """
 <style>
-body:has(.st-key-workbench-wide) {--workbench-nav:208px;}
-body:has(.st-key-workbench-compact) {--workbench-nav:60px;}
+body:has(.workbench-switch[open]) {--workbench-nav:208px;}
+body:has(.workbench-switch:not([open])) {--workbench-nav:60px;}
 body:has(.workbench-current) [data-testid="stMain"] {
     margin-left:var(--workbench-nav);
     width:calc(100% - var(--workbench-nav));
@@ -40,12 +40,21 @@ body:has(.workbench-current) [data-testid="stMainBlockContainer"] {
     width:100%; min-width:0; box-sizing:border-box;
     padding-inline:clamp(12px, 3vw, 40px);
 }
-.st-key-workbench-wide,.st-key-workbench-compact {
+.workbench-nav {
     position:fixed;inset:3.75rem auto 0 0;width:var(--workbench-nav);z-index:20;
     padding:12px 8px;background:#fff;color:#1f2328;border-right:1px solid #e1e6ed;
     box-sizing:border-box;overflow-y:auto;
 }
+.workbench-switch summary {
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;
+    border:1px solid #e1e6ed;border-radius:7px;cursor:pointer;list-style:none;
+}
+.workbench-switch summary::-webkit-details-marker {display:none;}
+.workbench-switch summary:focus-visible {outline:2px solid #3d6fa8;outline-offset:-2px;}
+.workbench-switch:not([open]) .workbench-label,
+.workbench-switch:not([open]) + .workbench-current .workbench-label {display:none;}
 .workbench-current {
+    margin-top:12px;
     display:flex;align-items:center;justify-content:center;gap:10px;
     min-height:42px;padding:6px 4px;border-radius:7px;background:#e8f0fb;
     color:#244e7d;font-weight:600;
@@ -56,34 +65,25 @@ body:has(.workbench-current) [data-testid="stMainBlockContainer"] {
     .st-key-prep-materials [data-testid="stColumn"] {width:100%;min-width:0;flex:auto;}
 }
 @media(max-width:900px) {
-    body:has(.st-key-workbench-wide) {--workbench-nav:154px;}
+    body:has(.workbench-switch[open]) {--workbench-nav:154px;}
 }
 @media(max-width:580px) {
-    body:has(.st-key-workbench-wide) {--workbench-nav:112px;}
-    body:has(.st-key-workbench-compact) {--workbench-nav:52px;}
+    body:has(.workbench-switch[open]) {--workbench-nav:112px;}
+    body:has(.workbench-switch:not([open])) {--workbench-nav:52px;}
     .workbench-current {font-size:12px;gap:4px;}
 }
 </style>
+<aside class="workbench-nav" aria-label="工作台模块">
+    <details class="workbench-switch" open>
+        <summary aria-label="展开或收起左侧导航" title="展开或收起左侧导航">
+            <span aria-hidden="true">☰</span><strong class="workbench-label">面试工作台</strong>
+        </summary>
+    </details>
+    <div class="workbench-current" aria-current="page" aria-label="模拟面试" title="模拟面试">
+        <span aria-hidden="true">▷</span><span class="workbench-label">模拟面试</span>
+    </div>
+</aside>
 """
-
-
-def toggle_navigation():
-    st.session_state.workbench_compact = not st.session_state.get("workbench_compact", False)
-
-
-def navigation():
-    compact = st.session_state.get("workbench_compact", False)
-    key = "workbench-compact" if compact else "workbench-wide"
-    label = "☰" if compact else "☰  面试工作台"
-    hint = "展开左侧导航" if compact else "收起左侧导航"
-    st.html(NAVIGATION_STYLE)
-    with st.container(key=key):
-        st.button(label, key="workbench_toggle", help=hint, on_click=toggle_navigation, width="stretch")
-        current = "▷" if compact else "▷　模拟面试"
-        st.html(
-            f'<div class="workbench-current" aria-current="page" '
-            f'aria-label="模拟面试" title="模拟面试">{current}</div>'
-        )
 
 
 def action(work, busy_label):
@@ -248,8 +248,7 @@ def render(workflow, demo):
         f"<b>{index + 1} {name}</b>" if index == step else f"{index + 1} {name}"
         for index, name in enumerate(steps)
     )
-    navigation()
-    st.html(STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
+    st.html(NAVIGATION_STYLE + STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
     if demo:
         st.info("演示模式 · 使用固定题目与示例反馈，练习仅保存在当前会话。")
     if st.session_state.get("error"):

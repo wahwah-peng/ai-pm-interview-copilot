@@ -47,6 +47,8 @@ class EvidenceTests(TestCase):
         self.assertIn("局部参考答案", sidebar_html)
         self.assertIn("text-decoration-thickness:2px", rendered)
         self.assertIn("<u>&lt;script&gt;</u>", answer_html)
+        self.assertIn('for="review-close-note" title="收起这条旁批"', answer_html)
+        self.assertIn(':checked + label + .review-trigger-close {display:inline;}', rendered)
         self.assertIn("<strong>评价</strong>", answer_html)
         for title in ("推测的考察点", "优点", "缺点", "改进建议", "局部参考答案"):
             self.assertIn(f"<h4>{title}</h4>", sidebar_html)

@@ -24,6 +24,7 @@ STYLE = """
 .review-side-content {overflow:auto;padding:12px 16px;}
 .review-choice {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
 label.review-trigger {cursor:pointer;background:transparent;}
+label.review-trigger-close {display:none;}
 label.review-trigger u {text-decoration:underline solid var(--review-underline,#3d6fa8)!important;text-decoration-thickness:2px!important;text-underline-offset:4px;}
 .review-trigger.review-gap {--review-underline:#874b16;}
 .review-trigger.review-strength {--review-underline:#2c6749;}
@@ -134,16 +135,20 @@ def review_html(data):
             quote_anchor = f"{anchor}-quote-{number}"
             color = {"优点": "review-strength", "缺口": "review-gap"}.get(annotation["kind"], "")
             body.append(escape(answer[cursor:offset]))
+            marked = f'<u>{escape(quote)}</u><sup> {number}</sup>'
             body.append(
                 f'<input class="review-choice" type="radio" name="{group}" id="{quote_anchor}">'
-                f'<label class="review-trigger {color}" for="{quote_anchor}"><u>{escape(quote)}</u>'
-                f'<sup> {number}</sup></label>'
+                f'<label class="review-trigger {color}" for="{quote_anchor}">{marked}</label>'
+                f'<label class="review-trigger review-trigger-close {color}" for="{close_id}" '
+                f'title="收起这条旁批">{marked}</label>'
             )
             details = note(annotation, number)
             sidebar.append(f'<div class="review-note" id="{quote_anchor}-panel">{details}</div>')
             rules.append(
-                f'#{quote_anchor}:checked + label u {{text-decoration-thickness:3px!important;}}'
-                f'#{quote_anchor}:focus-visible + label {{outline:2px solid #3d6fa8;}}'
+                f'#{quote_anchor}:checked + label {{display:none;}}'
+                f'#{quote_anchor}:checked + label + .review-trigger-close {{display:inline;}}'
+                f'#{quote_anchor}:checked + label + .review-trigger-close u {{text-decoration-thickness:3px!important;}}'
+                f'#{quote_anchor}:focus-visible + label, #{quote_anchor}:focus-visible + label + .review-trigger-close {{outline:2px solid #3d6fa8;}}'
                 f'.review-layout:has(#{quote_anchor}:checked) #{quote_anchor}-panel {{display:block;}}'
             )
             cursor = offset + len(quote)
