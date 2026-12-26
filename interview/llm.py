@@ -76,7 +76,7 @@ class Model:
             focuses = []
             for entry in entries:
                 focus = {key: required_text(entry, key) for key in (
-                    "title", "jd_evidence", "project_evidence", "objective", "question"
+                    "title", "jd_evidence", "project_evidence", "objective", "decision_evidence", "question"
                 )}
                 if (focus["jd_evidence"] not in materials["jd"]
                         or focus["project_evidence"] not in materials["project"]):
@@ -100,8 +100,11 @@ class Model:
             answer = next((turn["answer"] for turn in turns if turn["id"] == source_id), "")
             if quote not in answer:
                 raise ValueError("followup quote")
+            if data.get("probe_type") not in ("criterion", "tradeoff", "verification"):
+                return None
             return {"question": question, "source_id": source_id, "quote": quote,
-                    "gap": required_text(data, "gap")}
+                    "gap": required_text(data, "gap"), "probe_type": data["probe_type"],
+                    "assessment_value": required_text(data, "assessment_value")}
 
         return self.call("follow", prompts.FOLLOW, {
             "materials": materials, "focus": focus, "turns": turns,

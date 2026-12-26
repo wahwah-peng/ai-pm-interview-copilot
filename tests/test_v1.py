@@ -12,7 +12,8 @@ class EvidenceTests(TestCase):
         focus = DemoModel().plan(MATERIALS)[0]
         turns = [{"id": "first", "question": "发生了什么？", "answer": "我检查了设备。"}]
         output = {"question": "从哪里检查？", "source_id": "first", "quote": "检查了设备",
-                  "gap": "需要核对入口"}
+                  "gap": "需要核对入口", "probe_type": "verification",
+                  "assessment_value": "判断候选人能否核实设备状态"}
         with patch.object(model, "request", return_value=output):
             self.assertEqual(model.follow(MATERIALS, focus, turns), output)
             output["source_id"] = "unknown"
@@ -34,7 +35,9 @@ class EvidenceTests(TestCase):
                                  "observation": "评价", "suggestion": "方向", "reference": "待补"}]},
         }
         rendered = review_html(data)
-        self.assertIn('href="#review-question-1-quote-1"', rendered)
+        self.assertIn('for="review-question-1-quote-1"', rendered)
+        self.assertIn('id="review-question-1-quote-1-panel"', rendered)
+        self.assertIn('id="review-close-note" aria-label="收起旁批" checked', rendered)
         self.assertIn("&lt;script&gt;", rendered)
         self.assertNotIn("<script>", rendered)
         del data["review"]["items"][0]["annotations"]
@@ -50,3 +53,30 @@ class EvidenceTests(TestCase):
             items = model.review(MATERIALS, [], turns)["items"]
         self.assertEqual([item["turn_id"] for item in items], ["0", "1"])
         self.assertEqual([item["annotations"] for item in items], [[], []])
+
+
+    def test_photo_replay_filters_fact_collection_and_accepts_verification(self):
+        model = Model("https://example.invalid/v1", "unused", "test")
+        focus = {
+            "objective": "判断信息不完整时如何推进异常定位",
+            "decision_evidence": "能提出有区分度的下一步验证",
+        }
+        turns = [
+            {"id": "main", "question": "怎样让研发复现？",
+             "answer": "我会记录触发时间、助手原话和相册截图。"},
+            {"id": "follow", "question": "是必现还是偶发？",
+             "answer": "没有记录总测试次数和失败次数，所以不能确定是必现还是偶发。"},
+        ]
+        source = {"source_id": "follow", "quote": "没有记录总测试次数和失败次数",
+                  "gap": "需要判断候选人如何验证出现频率"}
+        checklist = dict(source, question="设备型号和系统版本分别是什么？", probe_type="fact")
+        verification = dict(
+            source, question="你会优先设计哪一步复测来区分必现和偶发？",
+            probe_type="verification", assessment_value="判断是否能设计可重复的验证",
+        )
+        with patch.object(model, "request", side_effect=[checklist, verification, {"question": None}]):
+            self.assertIsNone(model.follow(MATERIALS, focus, turns))
+            self.assertEqual(model.follow(MATERIALS, focus, turns), verification)
+            turns.append({"id": "retest", "question": verification["question"],
+                          "answer": "固定设备与版本，按相同步骤多次复测并记录总次数和失败次数。"})
+            self.assertIsNone(model.follow(MATERIALS, focus, turns))

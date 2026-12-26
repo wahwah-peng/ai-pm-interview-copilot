@@ -10,12 +10,14 @@ class DemoModel:
         return [{
             "title": "评测执行与问题发现",
             "objective": "核对工具结果与实际状态",
+            "decision_evidence": "用实际状态解释异常判定",
             "jd_evidence": "AIGC 工具测试与对比反馈",
             "project_evidence": "保存工具返回失败，但 Agent 回复已经保存",
             "question": "选一次 Agent 评测异常，你如何确认实际结果？",
         }, {
             "title": "验证方法与反馈",
             "objective": "说明判断版本差异的依据",
+            "decision_evidence": "解释风险与收益如何影响版本选择",
             "jd_evidence": "记录典型问题及复现条件",
             "project_evidence": "对两版提示词做了对照验证",
             "question": "一次提示词对照中，你凭什么判断两版表现有差异？",

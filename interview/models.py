@@ -10,6 +10,7 @@ class Materials(TypedDict):
 class Focus(TypedDict):
     title: str
     objective: NotRequired[str]
+    decision_evidence: NotRequired[str]
     jd_evidence: str
     project_evidence: str
     question: str
@@ -20,6 +21,8 @@ class FollowUp(TypedDict):
     source_id: str
     quote: str
     gap: str
+    probe_type: NotRequired[str]
+    assessment_value: NotRequired[str]
 
 
 class Turn(TypedDict):
