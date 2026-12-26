@@ -7,6 +7,7 @@ import streamlit as st
 from .demo import MATERIALS
 from .llm import ModelError
 from .storage import Conflict
+from .review_ui import review_html
 
 
 STYLE = """
@@ -126,6 +127,9 @@ def interview(workflow, data, practice_id):
                     if turn["depth"]:
                         st.caption("主问题 · " + focus["question"])
                     st.text(turn["question"])
+                    if turn.get("followup"):
+                        st.caption("引用你的回答")
+                        st.text(turn["followup"]["quote"])
                     answer = st.text_area("你的回答", key="answer_" + turn["id"], height=165)
             left, right = st.columns([3, 2])
             finish = left.button("结束并复盘", disabled=not answered)
@@ -159,19 +163,7 @@ def review(workflow, data, practice_id):
     with st.container(border=True):
         st.subheader("优先练习任务")
         st.text(result["priority"])
-    turns = {turn["id"]: turn for turn in data["turns"]}
-    st.subheader("逐题复盘")
-    for item in result["items"]:
-        turn = turns[item["turn_id"]]
-        with st.container(border=True):
-            st.caption(data["focuses"][turn["focus"]]["title"] + (" · 追问" if turn["depth"] else " · 主问题"))
-            st.text(turn["question"])
-            for label, value in (
-                ("你的回答", turn["answer"]), ("表现与缺口", item["observation"]),
-                ("改进建议", item["suggestion"]), ("参考答法", item["reference"]),
-            ):
-                st.caption(label)
-                st.text(value)
+    st.html(review_html(data))
     st.button("开始新练习", type="primary", on_click=reset)
 
 
@@ -201,4 +193,5 @@ def render(workflow, demo):
     elif step == 1:
         interview(workflow, data, practice_id)
     else:
+        st.html('<style>[data-testid="stMainBlockContainer"] {max-width:1184px;}</style>')
         review(workflow, data, practice_id)

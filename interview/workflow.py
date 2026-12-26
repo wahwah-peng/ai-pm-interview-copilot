@@ -29,12 +29,14 @@ class Workflow:
         elif phase == "next":
             turn = data["turns"][-1]
             index = turn["focus"]
-            question = None
+            followup = None
             if turn["depth"] < 2:
                 history = [item for item in data["turns"] if item["focus"] == index]
-                question = self.model.follow(materials, data["focuses"][index], history)
-            if question:
-                data["turns"].append(new_turn(index, turn["depth"] + 1, question))
+                followup = self.model.follow(materials, data["focuses"][index], history)
+            if followup:
+                next_turn = new_turn(index, turn["depth"] + 1, followup["question"])
+                next_turn["followup"] = followup
+                data["turns"].append(next_turn)
                 data["phase"] = "answer"
             elif index + 1 < len(data["focuses"]):
                 data["turns"].append(new_turn(index + 1, 0, data["focuses"][index + 1]["question"]))

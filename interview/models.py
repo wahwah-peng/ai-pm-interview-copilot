@@ -1,4 +1,4 @@
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 
 class Materials(TypedDict):
@@ -9,9 +9,17 @@ class Materials(TypedDict):
 
 class Focus(TypedDict):
     title: str
+    objective: NotRequired[str]
     jd_evidence: str
     project_evidence: str
     question: str
+
+
+class FollowUp(TypedDict):
+    question: str
+    source_id: str
+    quote: str
+    gap: str
 
 
 class Turn(TypedDict):
@@ -20,16 +28,29 @@ class Turn(TypedDict):
     depth: int
     question: str
     answer: str
+    followup: NotRequired[FollowUp]
+
+
+class Annotation(TypedDict):
+    kind: str
+    quote: str
+    analysis: str
+    fix: str
+    offset: int
 
 
 class Feedback(TypedDict):
     turn_id: str
+    intent: NotRequired[str]
+    related_turn_id: NotRequired[str | None]
+    annotations: NotRequired[list[Annotation]]
     observation: str
     suggestion: str
     reference: str
 
 
 class Review(TypedDict):
+    schema_version: NotRequired[int]
     priority: str
     items: list[Feedback]
 

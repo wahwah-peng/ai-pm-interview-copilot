@@ -3,7 +3,6 @@ import logging
 import re
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from . import prompts
@@ -34,10 +33,6 @@ class Model:
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
             ],
         }
-        if (self.model == "kimi-k3.1-pro"
-                and urlsplit(self.url).hostname in {"api.moonshot.cn", "api.moonshot.ai"}
-                and instruction in {prompts.PLAN, prompts.FOLLOW}):
-            body["reasoning_effort"] = "low"
         if (urlsplit(self.url).hostname in {"api.moonshot.cn", "api.moonshot.ai"}
                 and self.model in {"kimi-k3.1-pro", "kimi-k3.1-pro-highspeed"}):
             body["reasoning_effort"] = "low"
@@ -74,7 +69,7 @@ class Model:
             focuses = []
             for entry in entries:
                 focus = {key: required_text(entry, key) for key in (
-                    "title", "jd_evidence", "project_evidence", "question"
+                    "title", "jd_evidence", "project_evidence", "objective", "question"
                 )}
                 if (focus["jd_evidence"] not in materials["jd"]
                         or focus["project_evidence"] not in materials["project"]):
@@ -93,7 +88,13 @@ class Model:
             question = required_text(data, "question")
             if question in {turn["question"] for turn in turns}:
                 raise ValueError("duplicate question")
-            return question
+            source_id = required_text(data, "source_id")
+            quote = required_text(data, "quote")
+            answer = next((turn["answer"] for turn in turns if turn["id"] == source_id), "")
+            if quote not in answer:
+                raise ValueError("followup quote")
+            return {"question": question, "source_id": source_id, "quote": quote,
+                    "gap": required_text(data, "gap")}
 
         return self.call("follow", prompts.FOLLOW, {
             "materials": materials, "focus": focus, "turns": turns,
@@ -108,11 +109,44 @@ class Model:
             for item, turn in zip(items, turns):
                 if item["turn_id"] != turn["id"]:
                     raise ValueError("turn_id")
-                feedback.append({key: required_text(item, key) for key in (
-                    "turn_id", "observation", "suggestion", "reference"
-                )})
-            return {"priority": required_text(data, "priority"), "items": feedback}
+                entry = {key: required_text(item, key) for key in (
+                    "turn_id", "intent", "observation", "suggestion", "reference"
+                )}
+                later = turns[len(feedback) + 1:]
+                related = item.get("related_turn_id")
+                entry["related_turn_id"] = related if not turn["depth"] and any(
+                    other["id"] == related and other["focus"] == turn["focus"] and other["depth"]
+                    for other in later
+                ) else None
+                entry["annotations"] = validated_annotations(item["annotations"], turn["answer"])
+                feedback.append(entry)
+            return {"schema_version": 1, "priority": required_text(data, "priority"), "items": feedback}
+
 
         return self.call("review", prompts.REVIEW, {
             "materials": materials, "focuses": focuses, "turns": turns,
         }, validate)
+
+
+def validated_annotations(items, answer):
+    if not isinstance(items, list):
+        raise ValueError("annotations")
+    annotations = []
+    for item in items:
+        try:
+            kind, quote, analysis = (required_text(item, key) for key in ("kind", "quote", "analysis"))
+            fix = item.get("fix") or ""
+            offset = answer.find(quote)
+            if (kind not in {"优点", "缺口", "表述不清"} or not isinstance(fix, str)
+                    or offset < 0 or answer.find(quote, offset + 1) >= 0):
+                continue
+            annotations.append(dict(kind=kind, quote=quote, analysis=analysis, fix=fix, offset=offset))
+        except (TypeError, KeyError, ValueError):
+            continue
+    accepted = []
+    end = 0
+    for item in sorted(annotations, key=lambda item: item["offset"]):
+        if item["offset"] >= end:
+            accepted.append(item)
+            end = item["offset"] + len(item["quote"])
+    return accepted[:3]
