@@ -12,7 +12,7 @@ from .review_ui import review_html
 
 STYLE = """
 <style>
-[data-testid="stMainBlockContainer"] {max-width: 1024px; padding-top: 2.5rem;}
+[data-testid="stMainBlockContainer"] {max-width: 1024px; padding-top: 4.25rem;}
 [data-testid="stHeader"] {background: #F6F7F9;}
 [data-testid="stTextArea"] textarea {background: white; border-radius: 8px;}
 [data-testid="stVerticalBlockBorderWrapper"] {background: white; border-radius: 8px;}
@@ -25,37 +25,65 @@ nav b {color:#3D6FA8;}
 """
 
 
-NAVIGATION = """
+NAVIGATION_STYLE = """
 <style>
-body {--workbench-nav:208px;}
-body:has(#workbench-compact:checked) {--workbench-nav:60px;}
-[data-testid="stMain"] {margin-left:var(--workbench-nav);}
-.workbench-nav {position:fixed;inset:0 auto 0 0;width:var(--workbench-nav);z-index:30;
-    padding:12px 8px;background:#fff;color:#1f2328;border-right:1px solid #e1e6ed;overflow:hidden;}
-.workbench-toggle {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
-.workbench-toggle:focus-visible + label {outline:2px solid #3d6fa8;}
-.workbench-row {display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px;
-    white-space:nowrap;border-radius:7px;}
-label.workbench-row {cursor:pointer;}
-.workbench-current {margin-top:14px;background:#e8f0fb;color:#244e7d;font-weight:600;}
-.workbench-icon {width:24px;text-align:center;flex:none;}
-#workbench-compact:checked ~ .workbench-row .workbench-label {display:none;}
-@media(max-width:780px) {
-    body:not(:has(#workbench-compact:checked)) {--workbench-nav:152px;}
+body:has(.st-key-workbench-wide) {--workbench-nav:208px;}
+body:has(.st-key-workbench-compact) {--workbench-nav:60px;}
+body:has(.workbench-current) [data-testid="stMain"] {
+    margin-left:var(--workbench-nav);
+    width:calc(100% - var(--workbench-nav));
+    max-width:calc(100% - var(--workbench-nav));
+    min-width:0;
+    box-sizing:border-box;
+}
+body:has(.workbench-current) [data-testid="stMainBlockContainer"] {
+    width:100%; min-width:0; box-sizing:border-box;
+    padding-inline:clamp(12px, 3vw, 40px);
+}
+.st-key-workbench-wide,.st-key-workbench-compact {
+    position:fixed;inset:3.75rem auto 0 0;width:var(--workbench-nav);z-index:20;
+    padding:12px 8px;background:#fff;color:#1f2328;border-right:1px solid #e1e6ed;
+    box-sizing:border-box;overflow-y:auto;
+}
+.workbench-current {
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    min-height:42px;padding:6px 4px;border-radius:7px;background:#e8f0fb;
+    color:#244e7d;font-weight:600;
+}
+.st-key-prep-materials {container-type:inline-size;}
+@container (max-width: 640px) {
+    .st-key-prep-materials [data-testid="stHorizontalBlock"] {flex-direction:column;}
+    .st-key-prep-materials [data-testid="stColumn"] {width:100%;min-width:0;flex:auto;}
+}
+@media(max-width:900px) {
+    body:has(.st-key-workbench-wide) {--workbench-nav:154px;}
+}
+@media(max-width:580px) {
+    body:has(.st-key-workbench-wide) {--workbench-nav:112px;}
+    body:has(.st-key-workbench-compact) {--workbench-nav:52px;}
+    .workbench-current {font-size:12px;gap:4px;}
 }
 </style>
-<aside class="workbench-nav" aria-label="工作台模块">
-    <input class="workbench-toggle" id="workbench-compact" type="checkbox" aria-label="收起导航">
-    <label class="workbench-row" for="workbench-compact" title="展开或收起导航">
-        <span class="workbench-icon" aria-hidden="true">☰</span>
-        <strong class="workbench-label">面试工作台</strong>
-    </label>
-    <div class="workbench-row workbench-current" aria-current="page" title="模拟面试" aria-label="模拟面试">
-        <span class="workbench-icon" aria-hidden="true">▷</span>
-        <span class="workbench-label">模拟面试</span>
-    </div>
-</aside>
 """
+
+
+def toggle_navigation():
+    st.session_state.workbench_compact = not st.session_state.get("workbench_compact", False)
+
+
+def navigation():
+    compact = st.session_state.get("workbench_compact", False)
+    key = "workbench-compact" if compact else "workbench-wide"
+    label = "☰" if compact else "☰  面试工作台"
+    hint = "展开左侧导航" if compact else "收起左侧导航"
+    st.html(NAVIGATION_STYLE)
+    with st.container(key=key):
+        st.button(label, key="workbench_toggle", help=hint, on_click=toggle_navigation, width="stretch")
+        current = "▷" if compact else "▷　模拟面试"
+        st.html(
+            f'<div class="workbench-current" aria-current="page" '
+            f'aria-label="模拟面试" title="模拟面试">{current}</div>'
+        )
 
 
 def action(work, busy_label):
@@ -96,13 +124,14 @@ def prep(workflow, data, practice_id, demo):
     if locked:
         for field, value in data["materials"].items():
             st.session_state[field] = value
-    left, right = st.columns(2, gap="medium")
-    with left:
-        project = st.text_area("项目经历（必填）", key="project", height=320,
-                               placeholder="描述你的职责、行动和结果", disabled=locked)
-    with right:
-        jd = st.text_area("目标岗位 JD（必填）", key="jd", height=320,
-                          placeholder="粘贴岗位职责和要求", disabled=locked)
+    with st.container(key="prep-materials"):
+        left, right = st.columns(2, gap="medium")
+        with left:
+            project = st.text_area("项目经历（必填）", key="project", height=320,
+                                   placeholder="描述你的职责、行动和结果", disabled=locked)
+        with right:
+            jd = st.text_area("目标岗位 JD（必填）", key="jd", height=320,
+                              placeholder="粘贴岗位职责和要求", disabled=locked)
     company = st.text_area("公司业务背景（选填）", key="company", height=120, disabled=locked)
     controls = st.empty()
     with controls.container():
@@ -219,7 +248,8 @@ def render(workflow, demo):
         f"<b>{index + 1} {name}</b>" if index == step else f"{index + 1} {name}"
         for index, name in enumerate(steps)
     )
-    st.html(NAVIGATION + STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
+    navigation()
+    st.html(STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
     if demo:
         st.info("演示模式 · 使用固定题目与示例反馈，练习仅保存在当前会话。")
     if st.session_state.get("error"):
