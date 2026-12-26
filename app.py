@@ -4,6 +4,7 @@ import streamlit as st
 
 from interview.demo import DemoModel
 from interview.llm import Model
+from interview.retrieval import retrieve
 from interview.storage import Memory, Postgres
 from interview.ui import render
 from interview.workflow import Workflow
@@ -35,6 +36,6 @@ else:
         st.error("应用配置未完成。请在部署 Secrets 中配置数据库与模型连接。")
         st.stop()
     store = Postgres(database)
-    model = Model(base, key, model_id)
+    model = Model(base, key, model_id, retrieve_cards=lambda materials: retrieve(store, materials))
 
 render(Workflow(store, model), demo)

@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urlsplit
 from html import escape
 
 
@@ -31,6 +32,8 @@ label.review-trigger u {text-decoration:underline solid var(--review-underline,#
 .review-note {display:none;}
 .review-tag.review-gap {color:#874b16;}
 .review-tag.review-strength {color:#2c6749;}
+.review-knowledge {margin-top:16px;border-top:1px solid #e6e9ed;padding-top:12px;}
+.review-knowledge summary {color:#244e7d;font-weight:600;cursor:pointer;}
 .review-reference {background:#f0f5fa;border-radius:6px;padding:8px 12px;}
 @media(max-width:950px) {.review-layout {--review-width:280px;}}
 @media(max-width:680px) {.review-layout:has(.review-choice:not(.review-close):checked) {max-width:100%;}}
@@ -77,6 +80,29 @@ def note(item, number):
         for label, value in fields if value
     )
     return f'<strong>{number} · {escape(item["kind"])}</strong><blockquote>{escape(item["quote"])}</blockquote>{details}'
+
+
+def knowledge_section(focus, points):
+    if not points:
+        return ""
+    bullets = "".join(f"<li>{emphasized(point)}</li>" for point in points)
+    sources = {}
+    for card in focus.get("knowledge", []):
+        for source in card["sources"]:
+            url = source["url"]
+            parsed = urlsplit(url)
+            if parsed.scheme == "https" and parsed.hostname:
+                sources[url] = source["title"]
+    links = "".join(
+        f'<li><a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">'
+        f'{escape(title)}</a></li>' for url, title in sources.items()
+    )
+    source_html = f"<h4>参考框架</h4><ul>{links}</ul>" if links else ""
+    return (
+        '<details class="review-knowledge"><summary>本题可复用要点</summary>'
+        f'<p><strong>考察能力</strong> {escape(focus["title"])}</p><ul>{bullets}</ul>'
+        f'{source_html}</details>'
+    )
 
 
 def review_html(data):
@@ -140,6 +166,7 @@ def review_html(data):
     <h4>整体评价</h4><p>{emphasized(item["observation"], fallback=True)}</p>{related_html}
     <h4>改进方向</h4><p>{emphasized(item["suggestion"], fallback=True)}</p>
     {reference_html}
+    {knowledge_section(focus, item.get("answer_points", []))}
   </article>
 </section>""")
     if not sidebar:

@@ -20,10 +20,11 @@ def required_text(data, key):
 
 
 class Model:
-    def __init__(self, base_url, api_key, model):
+    def __init__(self, base_url, api_key, model, retrieve_cards=None):
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.api_key = api_key
         self.model = model
+        self.retrieve_cards = retrieve_cards
 
     def request(self, instruction, payload):
         body = {
@@ -61,7 +62,7 @@ class Model:
             except json.JSONDecodeError:
                 logging.warning("model %s failure invalid_json", kind)
             except ValueError as exc:
-                fields = {"items", "turn_id", "intent", "observation", "suggestion", "reference", "priority", "reference", "annotations"}
+                fields = {"items", "turn_id", "intent", "observation", "suggestion", "reference", "priority", "annotations", "card_ids", "answer_points", "point"}
                 category = exc.args[0] if exc.args and isinstance(exc.args[0], str) and exc.args[0] in fields else "invalid_output"
                 logging.warning("model %s failure validation %s", kind, category)
             except Exception as exc:
@@ -69,6 +70,9 @@ class Model:
         raise ModelError(kind)
 
     def plan(self, materials):
+        candidates = self.retrieve_cards(materials) if self.retrieve_cards else []
+        by_id = {card["card_id"]: card for card in candidates}
+
         def validate(data):
             entries = data["focuses"]
             if not isinstance(entries, list) or not 1 <= len(entries) <= 2:
@@ -83,10 +87,22 @@ class Model:
                     raise ValueError("evidence")
                 if any(old["question"] == focus["question"] for old in focuses):
                     raise ValueError("duplicate question")
+                selected = entry.get("card_ids", [])
+                if (not isinstance(selected, list) or len(selected) > 2
+                        or any(not isinstance(key, str) or key not in by_id for key in selected)
+                        or len(set(selected)) != len(selected)):
+                    raise ValueError("card_ids")
+                if self.retrieve_cards:
+                    focus["knowledge"] = [by_id[key] for key in selected]
+                    focus["retrieval"] = {
+                        "status": "used" if selected else "no_relevant_match",
+                        "candidates": [{key: card[key] for key in ("card_id", "version")} for card in candidates],
+                    }
                 focuses.append(focus)
             return focuses
 
-        return self.call("plan", prompts.PLAN, materials, validate, attempts=2)
+        payload = {**materials, "knowledge_candidates": candidates}
+        return self.call("plan", prompts.PLAN, payload, validate, attempts=2)
 
     def follow(self, materials, focus, turns):
         def validate(data):
@@ -138,8 +154,14 @@ class Model:
                 entry["annotations"] = validated_annotations(item.get("annotations"), turn["answer"])
                 if not entry["annotations"]:
                     raise ValueError("annotations")
+                if self.retrieve_cards:
+                    points = item.get("answer_points")
+                    if not isinstance(points, list) or not 1 <= len(points) <= 3:
+                        raise ValueError("answer_points")
+                    entry["answer_points"] = [required_text({"point": point}, "point") for point in points]
                 feedback.append(entry)
-            return {"schema_version": 1, "review_revision": "1.4", "priority": required_text(data, "priority"), "items": feedback}
+            return {"schema_version": 1, "review_revision": "2.0" if self.retrieve_cards else "1.4",
+                    "priority": required_text(data, "priority"), "items": feedback}
 
         return self.call("review", prompts.REVIEW, {
             "materials": materials, "focuses": focuses, "turns": turns,

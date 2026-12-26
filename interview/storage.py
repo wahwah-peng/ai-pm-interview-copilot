@@ -75,6 +75,23 @@ class Postgres:
                 logging.warning("database connection probe: %s", pooler_probe(self.dsn))
             raise
 
+    def ability_candidates(self, terms):
+        if not terms:
+            return []
+        with self.connect() as conn:
+            rows = conn.execute(
+                """SELECT data, search_terms
+                FROM public.interview_ability_cards AS card
+                WHERE usage_status = 'ingest' AND search_terms && %s::text[]
+                  AND version = (
+                      SELECT max(newer.version)
+                      FROM public.interview_ability_cards AS newer
+                      WHERE newer.card_id = card.card_id AND newer.usage_status = 'ingest'
+                  )""",
+                (terms,),
+            ).fetchall()
+        return [dict(card, search_terms=terms) for card, terms in rows]
+
     def create(self, practice_id, data):
         from psycopg.types.json import Jsonb
 

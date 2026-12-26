@@ -11,6 +11,8 @@ class Focus(TypedDict):
     title: str
     objective: NotRequired[str]
     decision_evidence: NotRequired[str]
+    knowledge: NotRequired[list[dict]]
+    retrieval: NotRequired[dict]
     jd_evidence: str
     project_evidence: str
     question: str
@@ -47,6 +49,7 @@ class Annotation(TypedDict):
 
 
 class Feedback(TypedDict):
+    answer_points: NotRequired[list[str]]
     turn_id: str
     intent: NotRequired[str]
     related_turn_id: NotRequired[str | None]

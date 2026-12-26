@@ -25,6 +25,39 @@ nav b {color:#3D6FA8;}
 """
 
 
+NAVIGATION = """
+<style>
+body {--workbench-nav:208px;}
+body:has(#workbench-compact:checked) {--workbench-nav:60px;}
+[data-testid="stMain"] {margin-left:var(--workbench-nav);}
+.workbench-nav {position:fixed;inset:0 auto 0 0;width:var(--workbench-nav);z-index:30;
+    padding:12px 8px;background:#fff;color:#1f2328;border-right:1px solid #e1e6ed;overflow:hidden;}
+.workbench-toggle {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+.workbench-toggle:focus-visible + label {outline:2px solid #3d6fa8;}
+.workbench-row {display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px;
+    white-space:nowrap;border-radius:7px;}
+label.workbench-row {cursor:pointer;}
+.workbench-current {margin-top:14px;background:#e8f0fb;color:#244e7d;font-weight:600;}
+.workbench-icon {width:24px;text-align:center;flex:none;}
+#workbench-compact:checked ~ .workbench-row .workbench-label {display:none;}
+@media(max-width:780px) {
+    body:not(:has(#workbench-compact:checked)) {--workbench-nav:152px;}
+}
+</style>
+<aside class="workbench-nav" aria-label="工作台模块">
+    <input class="workbench-toggle" id="workbench-compact" type="checkbox" aria-label="收起导航">
+    <label class="workbench-row" for="workbench-compact" title="展开或收起导航">
+        <span class="workbench-icon" aria-hidden="true">☰</span>
+        <strong class="workbench-label">面试工作台</strong>
+    </label>
+    <div class="workbench-row workbench-current" aria-current="page" title="模拟面试" aria-label="模拟面试">
+        <span class="workbench-icon" aria-hidden="true">▷</span>
+        <span class="workbench-label">模拟面试</span>
+    </div>
+</aside>
+"""
+
+
 def action(work, busy_label):
     st.session_state.pop("error", None)
     try:
@@ -36,7 +69,10 @@ def action(work, busy_label):
         st.session_state.error = "练习进度已更新，请按当前页面继续。"
     except Exception as exc:
         logging.warning("practice failure %s", type(exc).__name__)
-        st.session_state.error = "暂时无法读写练习，请稍后重试。"
+        if getattr(exc, "sqlstate", None) == "42P01":
+            st.session_state.error = "数据库缺少练习表或能力卡表。请按 README 在当前 Supabase 项目执行初始化脚本。"
+        else:
+            st.session_state.error = "暂时无法读写练习，请稍后重试。"
     st.rerun()
 
 
@@ -183,7 +219,7 @@ def render(workflow, demo):
         f"<b>{index + 1} {name}</b>" if index == step else f"{index + 1} {name}"
         for index, name in enumerate(steps)
     )
-    st.html(STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
+    st.html(NAVIGATION + STYLE + f"<nav><strong>AI 面试项目深挖助手</strong><span>{breadcrumb}</span></nav>")
     if demo:
         st.info("演示模式 · 使用固定题目与示例反馈，练习仅保存在当前会话。")
     if st.session_state.get("error"):
