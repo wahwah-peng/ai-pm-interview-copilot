@@ -100,11 +100,11 @@ function buildFilters() {
   } else {
     form.classList.add("mistake");
     form.append(field("能力维度",select("dimension",[["","全部维度"],...frameworkDimensions()])));
-    form.append(field("具体能力",select("ability",[["","全部能力"],...abilityOptions("")])));
+    form.append(field("具体能力",select("ability",[["","全部具体能力"],...abilityOptions("")])));
     form.append(field("解决进度",select("status",[["","全部"],["pending","待解决"],["done","已解决"]])));
     get("dimension").onchange=()=>{
       const ability = get("ability");
-      ability.replaceChildren(new Option("全部能力",""));
+      ability.replaceChildren(new Option("全部具体能力",""));
       abilityOptions(get("dimension").value).forEach(([id,name])=>ability.add(new Option(name,id)));
       renderList();
     };

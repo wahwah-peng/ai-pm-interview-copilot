@@ -7,6 +7,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from .abilities import FRAMEWORK
 from .question_bank import published_questions
 
 
@@ -33,5 +34,6 @@ def render_bank(store):
         return
 
     template = Path(__file__).with_name("bank_view.html").read_text(encoding="utf-8")
-    payload = escape(json.dumps([asdict(question) for question in questions], ensure_ascii=False), quote=True)
+    data = {"questions": [asdict(question) for question in questions], "framework": FRAMEWORK}
+    payload = escape(json.dumps(data, ensure_ascii=False), quote=True)
     st.html(template.replace("__QUESTIONS__", payload, 1), unsafe_allow_javascript=True)

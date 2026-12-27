@@ -20,13 +20,31 @@ FRAMEWORK = {
     }),
 }
 
-# Advisory defaults only. The user confirms the final ability and the single-answer observation.
+# Each retrieval card belongs to a concrete ability in the shared framework.
 CARD_MAPPING = {
-    "K01": ("product", "collaboration"), "K08": ("business", "release"),
-    "K12": ("ai", "boundary"), "K14": ("experiment", "attribution"),
+    "K01": ("logic", "expression"),
+    "K02": ("product", "design"),
+    "K03": ("product", "requirements"),
+    "K04": ("ai", "boundary"),
+    "K05": ("experiment", "metrics"),
+    "K06": ("ai", "evaluation"),
+    "K07": ("experiment", "experiments"),
+    "K08": ("business", "release"),
+    "K09": ("ai", "evaluation"),
+    "K10": ("ai", "evaluation"),
+    "K11": ("ai", "agent"),
+    "K12": ("ai", "boundary"),
+    "K13": ("experiment", "attribution"),
+    "K14": ("experiment", "attribution"),
     "K15": ("experiment", "experiments"),
+    "K16": ("business", "release"),
+    "K17": ("ai", "boundary"),
+    "K18": ("ai", "boundary"),
+    "K19": ("ai", "agent"),
+    "K20": ("ai", "agent"),
+    "K21": ("ai", "boundary"),
+    "K22": ("business", "cost"),
 }
-
 
 def ability_snapshot(dimension, ability):
     dimension_name, abilities = FRAMEWORK[dimension]

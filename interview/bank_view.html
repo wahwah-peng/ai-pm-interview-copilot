@@ -6,8 +6,10 @@
 #question-bank h2{font-size:17px;margin:0 0 6px;}
 #question-bank p{margin:0;}
 #question-bank .muted{color:#59626e;font-size:13px;}
-#question-bank .filters{display:grid;grid-template-columns:clamp(62px,calc(100cqw - 230px),168px) minmax(0,1fr) 60px;align-items:end;gap:clamp(4px,1.5cqw,14px);margin:22px 0 16px;}
+#question-bank .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 60px;align-items:end;gap:clamp(4px,1.5cqw,14px);margin:22px 0 16px;}
 #question-bank .filters label{display:grid;gap:5px;min-width:0;font-size:13px;font-weight:600;}
+#question-bank .filters .search{grid-column:1 / 3;}
+#question-bank .filters label:nth-child(2){grid-column:2 / 4;}
 #question-bank input,#question-bank select{width:100%;min-width:0;min-height:40px;border:1px solid #bac7d6;border-radius:6px;background:#fff;padding:6px;color:#1f2328;font:inherit;text-overflow:ellipsis;}
 #question-bank button{font:inherit;cursor:pointer;}
 #question-bank .primary,#question-bank .secondary{min-height:40px;padding:6px;border-radius:6px;border:1px solid #dce3eb;background:white;color:#244e7d;white-space:nowrap;}
@@ -36,7 +38,8 @@
 <section id="list" aria-labelledby="title">
     <h1 id="title">题库</h1>
     <form class="filters" id="filters">
-      <label>考察能力<select id="ability"><option value="">全部能力</option></select></label>
+      <label>能力维度<select id="dimension"></select></label>
+      <label>具体能力<select id="ability"></select></label>
       <label class="search">搜索题目或能力<input id="query" type="search" placeholder="例如：拍照、风险取舍"></label>
       <button class="primary" type="submit">搜索</button>
     </form>
@@ -60,20 +63,33 @@
 (() => {
 const root = document.getElementById("question-bank");
 const get = id => root.querySelector("#" + id);
-const questions = JSON.parse(root.dataset.questions);
-const abilityNames = new Map();
-questions.forEach(q => q.abilities.forEach(a => abilityNames.set(a.id, a.name)));
-for (const [id, name] of abilityNames) get("ability").add(new Option(name, id));
+const {questions, framework} = JSON.parse(root.dataset.questions);
+get("dimension").replaceChildren(new Option("全部维度", ""), ...Object.entries(framework)
+  .map(([id, [name]]) => new Option(name, id)));
+function resetAbilityOptions() {
+  const dimension = get("dimension").value;
+  const groups = dimension ? [framework[dimension]] : Object.values(framework);
+  get("ability").replaceChildren(new Option("全部具体能力", ""), ...groups
+    .flatMap(([, abilities]) => Object.entries(abilities))
+    .map(([id, name]) => new Option(name, id)));
+}
+function abilityLabels(item) {
+  return [...new Set(item.abilities.map(a => a.ability || a.name))];
+}
 const scrollArea = root.closest('[data-testid="stMain"]') || document.scrollingElement;
 const list = get("list"), detail = get("detail"), rows = get("results");
 let activeKeyword = "", lastFocus, lastScroll = 0;
-function matchesQuestion(item, ability, keyword) {
-  return (!ability || item.abilities.some(a => a.id === ability)) &&
-    [item.stem, ...item.variants, ...item.abilities.flatMap(a => [a.name, a.title || ""])].some(value => value.toLowerCase().includes(keyword));
+function matchesQuestion(item, dimension, ability, keyword) {
+  const matchesClassification = (!dimension && !ability) || item.abilities.some(a =>
+    (!dimension || a.dimension_id === dimension) && (!ability || a.ability_id === ability));
+  const searchFields = [item.stem, ...item.variants,
+    ...item.abilities.flatMap(a => [a.name, a.title, a.dimension, a.ability])];
+  return matchesClassification && searchFields.some(value => value?.toLowerCase().includes(keyword));
 }
 function renderList() {
+  const dimension = get("dimension").value;
   const ability = get("ability").value;
-  const matches = questions.filter(item => matchesQuestion(item, ability, activeKeyword));
+  const matches = questions.filter(item => matchesQuestion(item, dimension, ability, activeKeyword));
   get("count").textContent = "共 " + matches.length + " 道题";
   rows.replaceChildren();
   for (const item of matches) {
@@ -85,7 +101,7 @@ function renderList() {
     title.textContent = item.stem;
     const meta = document.createElement("span");
     meta.className = "muted";
-    meta.textContent = item.abilities.map(a => a.name).join("｜") + "｜" + item.source;
+    meta.textContent = abilityLabels(item).join("｜") + "｜" + item.source;
     body.append(title, meta);
     const arrow = document.createElement("span");
     arrow.className = "chevron";
@@ -106,6 +122,7 @@ function renderList() {
     reset.textContent = "清除筛选";
     reset.onclick = () => {
       get("filters").reset();
+      resetAbilityOptions();
       activeKeyword = "";
       renderList();
       get("ability").focus();
@@ -118,7 +135,8 @@ function openQuestion(item, row) {
   lastFocus = row;
   lastScroll = scrollArea.scrollTop;
   get("question").textContent = item.stem;
-  get("abilities").textContent = "主要能力：" + item.abilities[0].name + (item.abilities.length > 1 ? "　次要能力：" + item.abilities.slice(1).map(a => a.name).join("、") : "");
+  get("abilities").textContent = [...new Set(item.abilities.map(a =>
+    a.dimension ? a.dimension + " · " + a.ability : a.name))].join("｜");
   get("points").replaceChildren(...item.points.map(point => {
     const li = document.createElement("li");
     li.textContent = point;
@@ -168,12 +186,17 @@ get("back").onclick = () => {
   requestAnimationFrame(() => scrollArea.scrollTo(0, lastScroll));
   lastFocus?.focus({preventScroll:true});
 };
+get("dimension").onchange = () => {
+  resetAbilityOptions();
+  renderList();
+};
 get("ability").onchange = renderList;
 get("filters").onsubmit = event => {
   event.preventDefault();
   activeKeyword = get("query").value.trim().toLowerCase();
   renderList();
 };
+resetAbilityOptions();
 renderList();
 })();
 </script>

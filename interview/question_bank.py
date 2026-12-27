@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 
+from .abilities import CARD_MAPPING, ability_snapshot
+
 
 @dataclass(frozen=True)
 class Question:
@@ -10,7 +12,7 @@ class Question:
     points: list[str]
     approach: str
     answer: str
-    abilities: list[dict[str, str]]
+    abilities: list[dict[str, str | int]]
     source_url: str | None = None
     source_ref: str | None = None
     sources: list[dict[str, str]] = field(default_factory=list)
@@ -43,4 +45,10 @@ def published_questions(store):
                      q.assessment_points, q.approach, q.sample_answer, to_jsonb(q)
             ORDER BY q.question_id
         """).fetchall()
-    return [Question(*row) for row in rows]
+    questions = [Question(*row) for row in rows]
+    for question in questions:
+        for card in question.abilities:
+            classification = CARD_MAPPING.get(card["id"])
+            if classification:
+                card.update(ability_snapshot(*classification))
+    return questions
