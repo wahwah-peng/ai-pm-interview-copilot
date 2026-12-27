@@ -44,7 +44,8 @@ auth = Auth(auth_url, public_key)
 user = require_login(auth)
 record_source = "test" if user["email"].casefold() == settings["TEST_ACCOUNT_EMAIL"].casefold() else "practice"
 store = Postgres(database, user_id=user["id"], record_source=record_source)
-model = Model(base, key, model_id, retrieve_cards=lambda materials: retrieve(store, materials))
+model = Model(base, key, model_id, retrieve_cards=lambda materials: retrieve(store, materials),
+              retrieve_history=store.recent_focuses)
 demo = False
 
 

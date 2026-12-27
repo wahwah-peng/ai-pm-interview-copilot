@@ -1,6 +1,8 @@
 import json
 import logging
 import re
+import unicodedata
+from difflib import SequenceMatcher
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -19,12 +21,67 @@ def required_text(data, key):
     return value.strip()
 
 
+DECISION_TYPES = {
+    "priority": "需求或排查优先级",
+    "tradeoff": "备选方案取舍",
+    "attribution": "问题归因",
+    "verification": "验证设计",
+    "release": "验收或放行门槛",
+    "boundary": "能力边界及兜底",
+    "measurement": "指标定义和效果判读",
+}
+
+
+def normalized(text):
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
+
+
+def similar(left, right):
+    return bool(left and right) and SequenceMatcher(None, left, right, autojunk=False).ratio() >= 0.76
+
+
+def decision_type(focus):
+    kind = focus.get("decision_type")
+    if kind in DECISION_TYPES:
+        return kind
+    # Older practices store an objective but no structured decision type.
+    for field in ("objective", "question"):
+        text = focus.get(field, "")
+        for label, pattern in (
+            ("release", "放行|验收|是否上线|能否发布|能否上线"),
+            ("attribution", "归因|定位|区分.*失败"),
+            ("verification", "对照|复测|验证"),
+            ("priority", "优先|先查"),
+            ("boundary", "能力边界|兜底|人工接管"),
+            ("measurement", "指标|衡量"),
+            ("tradeoff", "取舍|权衡|替代方案"),
+        ):
+            if re.search(pattern, text):
+                return label
+    return None
+
+
+def duplicates_focus(new, old):
+    if normalized(new["question"]) == normalized(old.get("question", "")):
+        return True
+    scene = normalized(new["project_evidence"])
+    previous = normalized(old.get("project_evidence", ""))
+    overlaps = min(len(scene), len(previous)) >= 6 and (scene in previous or previous in scene)
+    if not (overlaps or similar(scene, previous)):
+        return False
+    kind = decision_type(new)
+    return ((kind is not None and kind == decision_type(old))
+            or similar(normalized(new["objective"]), normalized(old.get("objective", "")))
+            or similar(normalized(new["question"]), normalized(old.get("question", ""))))
+
+
 class Model:
-    def __init__(self, base_url, api_key, model, retrieve_cards=None):
+    def __init__(self, base_url, api_key, model, retrieve_cards=None, retrieve_history=None):
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.api_key = api_key
         self.model = model
         self.retrieve_cards = retrieve_cards
+        self.retrieve_history = retrieve_history
 
     def request(self, instruction, payload):
         body = {
@@ -62,7 +119,7 @@ class Model:
             except json.JSONDecodeError:
                 logging.warning("model %s failure invalid_json", kind)
             except ValueError as exc:
-                fields = {"items", "turn_id", "intent", "observation", "suggestion", "reference", "priority", "annotations", "card_ids", "answer_points", "point"}
+                fields = {"items", "turn_id", "intent", "observation", "suggestion", "reference", "priority", "annotations", "card_ids", "answer_points", "point", "duplicate_focus", "decision_type"}
                 category = exc.args[0] if exc.args and isinstance(exc.args[0], str) and exc.args[0] in fields else "invalid_output"
                 logging.warning("model %s failure validation %s", kind, category)
             except Exception as exc:
@@ -72,6 +129,9 @@ class Model:
     def plan(self, materials):
         candidates = self.retrieve_cards(materials) if self.retrieve_cards else []
         by_id = {card["card_id"]: card for card in candidates}
+        history = self.retrieve_history(materials) if self.retrieve_history else []
+        payload = {**materials, "knowledge_candidates": candidates,
+                   "recent_focuses": history, "decision_types": DECISION_TYPES}
 
         def validate(data):
             entries = data["focuses"]
@@ -85,8 +145,14 @@ class Model:
                 if (focus["jd_evidence"] not in materials["jd"]
                         or focus["project_evidence"] not in materials["project"]):
                     raise ValueError("evidence")
-                if any(old["question"] == focus["question"] for old in focuses):
-                    raise ValueError("duplicate question")
+                if self.retrieve_history:
+                    kind = required_text(entry, "decision_type")
+                    if kind not in DECISION_TYPES:
+                        raise ValueError("decision_type")
+                    focus["decision_type"] = kind
+                if any(duplicates_focus(focus, old) for old in (*history, *focuses)):
+                    payload["rejected_focus"] = focus
+                    raise ValueError("duplicate_focus")
                 selected = entry.get("card_ids", [])
                 if (not isinstance(selected, list) or len(selected) > 2
                         or any(not isinstance(key, str) or key not in by_id for key in selected)
@@ -101,7 +167,6 @@ class Model:
                 focuses.append(focus)
             return focuses
 
-        payload = {**materials, "knowledge_candidates": candidates}
         return self.call("plan", prompts.PLAN, payload, validate, attempts=2)
 
     def follow(self, materials, focus, turns):

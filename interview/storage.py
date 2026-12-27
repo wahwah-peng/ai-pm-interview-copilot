@@ -90,6 +90,30 @@ class Postgres:
                          (json.dumps({"sub": str(self.user_id), "role": "authenticated"}),))
             yield conn
 
+    def recent_focuses(self, materials):
+        with self.connect() as conn:
+            rows = conn.execute(
+                """SELECT data->'focuses', data->'turns'
+                   FROM public.interview_practices
+                   WHERE owner_id = %s AND created_at >= now() - interval '30 days'
+                     AND jsonb_array_length(data->'turns') > 0
+                   ORDER BY updated_at DESC, id DESC
+                   LIMIT 12""",
+                (self.user_id,),
+            ).fetchall()
+        history = []
+        for focuses, turns in rows:
+            for turn in turns:
+                if turn["depth"] != 0:
+                    continue
+                focus = focuses[turn["focus"]]
+                scene = focus.get("project_evidence")
+                if scene and scene in materials["project"]:
+                    history.append({key: focus[key] for key in (
+                        "project_evidence", "objective", "decision_evidence", "question", "decision_type",
+                    ) if key in focus})
+        return history
+
     def ability_candidates(self, terms):
         if not terms:
             return []
