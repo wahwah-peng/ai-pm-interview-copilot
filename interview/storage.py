@@ -95,9 +95,38 @@ class Postgres:
             return []
         with self.connect() as conn:
             rows = conn.execute(
-                """SELECT data, search_terms
+                """WITH query AS (SELECT %s::text[] AS terms)
+                SELECT data, search_terms, examples.items
                 FROM public.interview_ability_cards AS card
-                WHERE usage_status = 'ingest' AND search_terms && %s::text[]
+                CROSS JOIN query
+                CROSS JOIN LATERAL (
+                    SELECT coalesce(jsonb_agg(to_jsonb(example) - 'relevance'
+                                              ORDER BY example.relevance DESC, example.question_id), '[]'::jsonb) AS items
+                    FROM (
+                        SELECT q.question_id, q.version, q.stem, q.assessment_points,
+                               left(q.approach, 240) AS approach, to_jsonb(q)->>'source_url' AS source_url,
+                               match.relevance
+                        FROM public.interview_bank_question_abilities AS a
+                        JOIN public.interview_bank_questions AS q
+                            ON (q.question_id, q.version) = (a.question_id, a.question_version)
+                        CROSS JOIN LATERAL (
+                            SELECT count(*) FILTER (
+                                WHERE strpos(lower(q.stem || ' ' || array_to_string(q.assessment_points, ' ')), term) > 0
+                            ) AS relevance
+                            FROM unnest(query.terms) AS terms(term)
+                        ) AS match
+                        WHERE a.card_id = card.card_id
+                          AND q.published AND to_jsonb(q)->>'source_url' IS NOT NULL
+                          AND q.version = (
+                              SELECT max(latest.version) FROM public.interview_bank_questions AS latest
+                              WHERE latest.question_id = q.question_id AND latest.published
+                          )
+                          AND match.relevance > 0
+                        ORDER BY match.relevance DESC, a.position, q.question_id
+                        LIMIT 2
+                    ) AS example
+                ) AS examples
+                WHERE usage_status = 'ingest' AND search_terms && query.terms
                   AND version = (
                       SELECT max(newer.version)
                       FROM public.interview_ability_cards AS newer
@@ -105,7 +134,7 @@ class Postgres:
                   )""",
                 (terms,),
             ).fetchall()
-        return [dict(card, search_terms=terms) for card, terms in rows]
+        return [dict(card, search_terms=terms, question_examples=examples) for card, terms, examples in rows]
 
     def create(self, practice_id, data):
         from psycopg.types.json import Jsonb

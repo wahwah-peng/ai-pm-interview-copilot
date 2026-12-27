@@ -31,6 +31,8 @@ def retrieve(store, materials):
             "evidence_expected", "answer_outline", "followup_condition", "stop_condition",
         )}
         snapshot["sources"] = card["sources"]
+        if card.get("question_examples"):
+            snapshot["question_examples"] = card["question_examples"]
         ranked.append((score, snapshot))
     ranked.sort(key=lambda item: (-item[0], item[1]["card_id"], -item[1]["version"]))
     return [card for _, card in ranked[:6]]

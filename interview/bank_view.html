@@ -27,7 +27,8 @@
 #question-bank .paper ul{padding-left:22px;margin:0;}
 #question-bank .paper details{background:#f1f5fa;border:1px solid #dce3eb;border-radius:6px;margin-top:18px;padding:10px 12px;}
 #question-bank summary{cursor:pointer;color:#244e7d;font-weight:650;}
-#question-bank details p{padding-top:8px;}
+#question-bank details p{padding-top:8px;white-space:pre-wrap;}
+#question-bank footer ul,#question-bank #variants{margin-top:8px;}
 #question-bank footer{margin-top:18px;padding-top:10px;border-top:1px solid #e6e9ed;}
 #question-bank :focus-visible{outline:2px solid #3d6fa8;outline-offset:-2px;}
 </style>
@@ -50,6 +51,7 @@
       <section><h2>考察要点</h2><ul id="points"></ul></section>
       <section><h2>回答思路</h2><p id="approach"></p></section>
       <details id="reference"><summary>参考答案</summary><p id="answer"></p></details>
+      <details id="similar"><summary>相似问法</summary><ul id="variants"></ul></details>
       <footer id="source" class="muted"></footer>
     </article>
   </section>
@@ -67,7 +69,7 @@ const list = get("list"), detail = get("detail"), rows = get("results");
 let activeKeyword = "", lastFocus, lastScroll = 0;
 function matchesQuestion(item, ability, keyword) {
   return (!ability || item.abilities.some(a => a.id === ability)) &&
-    [item.stem, ...item.abilities.flatMap(a => [a.name, a.title || ""])].some(value => value.toLowerCase().includes(keyword));
+    [item.stem, ...item.variants, ...item.abilities.flatMap(a => [a.name, a.title || ""])].some(value => value.toLowerCase().includes(keyword));
 }
 function renderList() {
   const ability = get("ability").value;
@@ -124,7 +126,36 @@ function openQuestion(item, row) {
   }));
   get("approach").textContent = item.approach;
   get("answer").textContent = item.answer;
-  get("source").textContent = "来源：" + item.source;
+  get("similar").hidden = !item.variants.length;
+  get("similar").open = false;
+  get("variants").replaceChildren(...item.variants.map(variant => {
+    const li = document.createElement("li");
+    li.textContent = variant;
+    return li;
+  }));
+  const sources = item.sources.length ? item.sources : [
+    {label: item.source, url: item.source_url, ref: item.source_ref}
+  ];
+  const sourceList = document.createElement("ul");
+  for (const source of sources) {
+    const li = document.createElement("li");
+    const label = source.ref ? source.label + " · " + source.ref : source.label;
+    if (source.url?.startsWith("https://github.com/")) {
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = label;
+      li.append(link);
+    } else {
+      li.textContent = label;
+    }
+    if (source.label.startsWith("AIPM-Wiki")) {
+      li.append(" · CC BY-NC-SA 4.0");
+    }
+    sourceList.append(li);
+  }
+  get("source").replaceChildren("来源", sourceList);
   get("reference").open = false;
   list.hidden = true;
   detail.hidden = false;

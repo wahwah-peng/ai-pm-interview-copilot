@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -11,6 +11,10 @@ class Question:
     approach: str
     answer: str
     abilities: list[dict[str, str]]
+    source_url: str | None = None
+    source_ref: str | None = None
+    sources: list[dict[str, str]] = field(default_factory=list)
+    variants: list[str] = field(default_factory=list)
 
 
 def published_questions(store):
@@ -26,14 +30,17 @@ def published_questions(store):
                    q.assessment_points, q.approach, q.sample_answer,
                    jsonb_agg(jsonb_build_object(
                        'id', a.card_id, 'name', a.display_name, 'title', c.data->>'title'
-                   ) ORDER BY a.position)
+                   ) ORDER BY a.position),
+                   to_jsonb(q)->>'source_url', to_jsonb(q)->>'source_ref',
+                   coalesce(to_jsonb(q)->'source_records', '[]'::jsonb),
+                   coalesce(to_jsonb(q)->'variant_stems', '[]'::jsonb)
             FROM current_questions AS q
             JOIN public.interview_bank_question_abilities AS a
                 ON (a.question_id, a.question_version) = (q.question_id, q.version)
             JOIN public.interview_ability_cards AS c
                 ON (c.card_id, c.version) = (a.card_id, a.card_version)
             GROUP BY q.question_id, q.version, q.stem, q.source_label,
-                     q.assessment_points, q.approach, q.sample_answer
+                     q.assessment_points, q.approach, q.sample_answer, to_jsonb(q)
             ORDER BY q.question_id
         """).fetchall()
     return [Question(*row) for row in rows]
