@@ -46,14 +46,31 @@ CARD_MAPPING = {
     "K22": ("business", "cost"),
 }
 
-def ability_snapshot(dimension, ability):
-    dimension_name, abilities = FRAMEWORK[dimension]
+def framework_from_catalog(catalog):
+    if not catalog:
+        return FRAMEWORK
+    return {
+        item["id"]: (item["name"], {
+            ability["id"]: ability["name"] for ability in catalog["abilities"]
+            if ability["dimension_id"] == item["id"]
+        }) for item in catalog["dimensions"]
+    }
+
+
+def ability_snapshot(dimension, ability, catalog=None):
+    dimension_name, abilities = framework_from_catalog(catalog)[dimension]
     return {"dimension_id": dimension, "dimension": dimension_name,
-            "ability_id": ability, "ability": abilities[ability], "framework_version": FRAMEWORK_VERSION}
+            "ability_id": ability, "ability": abilities[ability], "framework_version": catalog["version"] if catalog else FRAMEWORK_VERSION}
 
 
 def suggest_ability(focus):
+    for standard in focus.get("standards", []):
+        primary = next((a for a in standard.get("abilities", []) if a["role"] == "primary"), None)
+        if primary:
+            return primary["dimension_id"], primary["ability_id"]
     for card in focus.get("knowledge", []):
+        if card.get("capability"):
+            return card["capability"]["dimension_id"], card["capability"]["ability_id"]
         if card["card_id"] in CARD_MAPPING:
             return CARD_MAPPING[card["card_id"]]
     text = " ".join(str(focus.get(key, "")) for key in ("title", "objective", "decision_evidence"))

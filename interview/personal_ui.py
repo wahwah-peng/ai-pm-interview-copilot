@@ -6,7 +6,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-from .abilities import FRAMEWORK
+from .abilities import framework_from_catalog
 from .personal import collect, collection_draft, load_personal, update_mistake
 from .review_ui import review_html
 from .storage import Conflict
@@ -43,6 +43,7 @@ def history_payload(records):
 
 def render_personal(store, page):
     try:
+        catalog = store.load_catalog()
         cache = st.session_state.setdefault("personal_cache", {})
         cache_key = (store.user_id, page)
         cached = cache.get(cache_key)
@@ -60,7 +61,7 @@ def render_personal(store, page):
         ]
     except Exception as error:
         logging.warning("personal read failure %s", type(error).__name__)
-        st.error("暂时无法读取个人记录。请检查 V4 数据迁移后重试。")
+        st.error("暂时无法读取个人记录。请检查 V4 及 V5 数据迁移后重试。")
         st.button("重新读取个人记录")
         return
     for mistake in mistakes if page == "mistakes" else []:
@@ -77,7 +78,7 @@ def render_personal(store, page):
     response = st.session_state.get(response_key)
     command = personal_component(
         page=page, practices=practices, mistakes=mistakes,
-        framework=FRAMEWORK, response=response, key=f"personal_component_{page}", default=None,
+        framework=framework_from_catalog(catalog), response=response, key=f"personal_component_{page}", default=None,
     )
     if not isinstance(command, dict) or not isinstance(command.get("request_id"), str):
         return

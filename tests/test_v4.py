@@ -61,6 +61,7 @@ class V4PersonalTests(TestCase):
         conn.execute.return_value.fetchone.return_value = ("existing-id",)
         store = MagicMock(user_id=str(uuid4()))
         store.load.return_value = (0, practice)
+        store.load_catalog.return_value = None
         store.connect.return_value.__enter__.return_value = conn
         jsonb_module = ModuleType("psycopg.types.json")
         jsonb_module.Jsonb = lambda value: value

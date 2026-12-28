@@ -66,6 +66,7 @@ class Postgres:
         self.dsn = dsn
         self.user_id = user_id
         self.record_source = record_source
+        self._catalog = None
 
     def raw_connect(self):
         import psycopg
@@ -89,6 +90,25 @@ class Postgres:
             conn.execute("SELECT set_config('request.jwt.claims', %s, true)",
                          (json.dumps({"sub": str(self.user_id), "role": "authenticated"}),))
             yield conn
+
+    def load_catalog(self):
+        if self._catalog is None:
+            with self.connect() as conn:
+                row = conn.execute(
+                    """SELECT f.version, f.data->'dimensions',
+                              jsonb_agg(jsonb_build_object(
+                                  'id', a.ability_id, 'dimension_id', a.dimension_id,
+                                  'name', a.name, 'definition', a.definition, 'boundary', a.boundary
+                              ) ORDER BY a.ability_id)
+                       FROM public.interview_capability_frameworks f
+                       JOIN public.interview_capabilities a ON a.framework_version=f.version
+                       WHERE f.version=2 AND f.status='published'
+                       GROUP BY f.version, f.data"""
+                ).fetchone()
+            if row is None:
+                raise ValueError("V5 capability framework missing")
+            self._catalog = {"version": row[0], "dimensions": row[1], "abilities": row[2]}
+        return self._catalog
 
     def recent_focuses(self, materials):
         with self.connect() as conn:
@@ -117,48 +137,63 @@ class Postgres:
     def ability_candidates(self, terms):
         if not terms:
             return []
+        catalog = self.load_catalog()
+        from .question_bank import standard_snapshot
+        from .abilities import ability_snapshot
+
         with self.connect() as conn:
             rows = conn.execute(
                 """WITH query AS (SELECT %s::text[] AS terms)
-                SELECT data, search_terms, examples.items
+                SELECT card.data, card.search_terms, examples.items, mapping.ability_id
                 FROM public.interview_ability_cards AS card
+                JOIN public.interview_card_capabilities mapping
+                    ON (mapping.card_id, mapping.card_version)=(card.card_id, card.version)
+                   AND mapping.framework_version=2
                 CROSS JOIN query
                 CROSS JOIN LATERAL (
                     SELECT coalesce(jsonb_agg(to_jsonb(example) - 'relevance'
-                                              ORDER BY example.relevance DESC, example.question_id), '[]'::jsonb) AS items
+                        ORDER BY example.relevance DESC, example.question_id), '[]'::jsonb) AS items
                     FROM (
-                        SELECT q.question_id, q.version, q.stem, q.assessment_points,
-                               left(q.approach, 240) AS approach, to_jsonb(q)->>'source_url' AS source_url,
-                               match.relevance
-                        FROM public.interview_bank_question_abilities AS a
-                        JOIN public.interview_bank_questions AS q
-                            ON (q.question_id, q.version) = (a.question_id, a.question_version)
+                        SELECT q.question_id, q.version, q.stem, q.approach,
+                               q.source_label, to_jsonb(q)->>'source_url' AS source_url,
+                               s.data AS standard, hit.relevance
+                        FROM public.interview_bank_questions q
+                        JOIN LATERAL (
+                            SELECT data, status FROM public.interview_question_standards
+                            WHERE question_id=q.question_id AND question_version=q.version
+                              AND framework_version=2 AND status IN ('published', 'retired')
+                            ORDER BY standard_version DESC LIMIT 1
+                        ) s ON s.status='published'
                         CROSS JOIN LATERAL (
                             SELECT count(*) FILTER (
-                                WHERE strpos(lower(q.stem || ' ' || array_to_string(q.assessment_points, ' ')), term) > 0
-                            ) AS relevance
-                            FROM unnest(query.terms) AS terms(term)
-                        ) AS match
-                        WHERE a.card_id = card.card_id
-                          AND q.published AND to_jsonb(q)->>'source_url' IS NOT NULL
-                          AND q.version = (
-                              SELECT max(latest.version) FROM public.interview_bank_questions AS latest
-                              WHERE latest.question_id = q.question_id AND latest.published
-                          )
-                          AND match.relevance > 0
-                        ORDER BY match.relevance DESC, a.position, q.question_id
-                        LIMIT 2
-                    ) AS example
-                ) AS examples
-                WHERE usage_status = 'ingest' AND search_terms && query.terms
-                  AND version = (
-                      SELECT max(newer.version)
-                      FROM public.interview_ability_cards AS newer
-                      WHERE newer.card_id = card.card_id AND newer.usage_status = 'ingest'
-                  )""",
+                                WHERE strpos(lower(q.stem || ' ' || (s.data->'points')::text), term)>0
+                            ) AS relevance FROM unnest(query.terms) AS terms(term)
+                        ) hit
+                        WHERE q.published
+                          AND (s.data->>'primary_ability'=mapping.ability_id
+                               OR s.data->'secondary_abilities' ? mapping.ability_id)
+                          AND q.version=(SELECT max(latest.version)
+                              FROM public.interview_bank_questions latest
+                              WHERE latest.question_id=q.question_id AND latest.published)
+                          AND hit.relevance>0
+                        ORDER BY hit.relevance DESC, q.question_id LIMIT 2
+                    ) example
+                ) examples
+                WHERE card.usage_status IN ('ingest', 'v5_ingest') AND card.search_terms && query.terms
+                  AND card.version=(SELECT max(newer.version)
+                      FROM public.interview_ability_cards newer
+                      WHERE newer.card_id=card.card_id AND newer.usage_status IN ('ingest', 'v5_ingest'))""",
                 (terms,),
             ).fetchall()
-        return [dict(card, search_terms=terms, question_examples=examples) for card, terms, examples in rows]
+        cards = []
+        definitions = {ability["id"]: ability for ability in catalog["abilities"]}
+        for data, search, examples, ability_id in rows:
+            for example in examples:
+                example["standard"] = standard_snapshot(example["standard"], catalog)
+            definition = definitions[ability_id]
+            capability = ability_snapshot(definition["dimension_id"], ability_id, catalog)
+            cards.append(dict(data, search_terms=search, question_examples=examples, capability=capability))
+        return cards
 
     def create(self, practice_id, data):
         from psycopg.types.json import Jsonb

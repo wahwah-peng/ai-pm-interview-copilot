@@ -13,6 +13,9 @@ class Focus(TypedDict):
     decision_evidence: NotRequired[str]
     decision_type: NotRequired[str]
     knowledge: NotRequired[list[dict]]
+    standards: NotRequired[list[dict]]
+    question_type: NotRequired[str]
+    standard_status: NotRequired[str]
     retrieval: NotRequired[dict]
     jd_evidence: str
     project_evidence: str

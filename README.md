@@ -100,3 +100,64 @@ DATABASE_URL 必须属于该 Auth 项目。测试账号新练习记录为 test�
 ### 配置名称兼容与脱敏诊断
 
 SUPABASE_URL 也接受 NEXT_PUBLIC_SUPABASE_URL；SUPABASE_PUBLISHABLE_KEY 也接受 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY。同时填写时优先使用无前缀且非空的值。应用启动缺配置时只显示缺少的字段名称，不显示配置值。TEST_ACCOUNT_EMAIL 用于标识测试数据，不是登录依赖。
+
+### V5.0 能力体系与考察标准
+
+V5 从 v4 的 a3ecb95 开始。题库、错题收录和模拟面试读取数据库中的同一能力定义。
+能力体系版本为 2，包含 5 个维度、23 项具体能力。22 张旧场景卡保留，新增 9 张仅 V5 使用的检索卡。
+原 133 道 GitHub 来源题已逐题建立标准，其中 1 道重复的 B/C 端差异题在 V5 标准中停用，
+其原始数据及来源仍保留，来源在主条目中合并展示。另为 V3 的 3 道演示题补标准。
+原始表包含演示题时，预期为 136 条标准，135 条已发布、1 条停用。
+这是 AI 辅助逐题审查的结果，独立人工抽审和真实模型效果需要部署后确认。
+
+#### 数据库迁移
+
+在与 V4 相同、已经导入 133 道题的 Supabase 项目中操作。
+
+1. 打开 SQL Editor。若未执行 007，先运行 migrations/007_github_questions.sql。
+2. 将 migrations/008_v5_capability_standards.sql 的完整内容执行一次。
+3. 预期返回 published 135、retired 1。如果 V3 的三道演示题本来就不存在，则为 published 132、retired 1。
+4. 如果提示缺少 133 道 GitHub 题，整个迁移会回滚。请确认打开的是此前导入题库的项目。
+5. 008 可重复执行，同版本已有标准不会被覆盖。以后修改标准时新增标准版本。
+6. 在 Streamlit 测试应用选择 GitHub v5 分支，入口和 Secrets 沿用 V4 配置。
+
+迁移新增标准、能力定义及 V5 专用检索卡，保留练习、复盘、错题和原题。
+V4 使用的 ingest 检索条件继续有效。当前发布标准及 V5 检索读取新表。
+缺少 008 时，V5 页面会提示检查迁移，请先完成迁移再验证应用。
+
+#### 最短路验收
+
+- 题库选择 AI 专项能力，再选择 AI 基础概念，搜索 GRPO。应展示知识解释题、主要能力、考察要点和证据要求。
+- 选择通用产品能力／岗位理解与匹配判断，检查求职动机题。它应与表达能力、AI 基础概念分别归类。
+- 搜索 B 端，确认两道同义差异题仅显示一个主条目，来源含被合并条目的链接和原定位。
+- 任选一题查看参考答案性质、可接受的不同答法和标准版本。
+- 打开旧练习的原复盘、旧错题，核对内容、已解决状态与原能力名称仍保留。
+- 新建一轮练习，至少回答一道题后结束复盘并收录错题。新错题分类来自同一能力体系，可手动确认。
+- 用另一个账号检查个人练习和错题的隔离。
+- 在练习的 data.focuses 中检查 standards。matched 时应保存标准 ID、版本、考点、证据和能力定义。
+  no_relevant_standard 表示本轮没有采用合适标准，不能把它记录成 RAG 已命中。
+
+可以在 SQL Editor 核对标准数量和缺项。
+
+```sql
+SELECT status, count(*)
+FROM public.interview_question_standards
+WHERE framework_version = 2 AND standard_version = 1
+GROUP BY status;
+
+SELECT question_id, primary_ability, data->>'question_type' AS question_type,
+       data->'points' AS points, data->>'review_note' AS review_note
+FROM public.interview_question_standards
+WHERE framework_version = 2
+ORDER BY question_id;
+
+SELECT s.question_id
+FROM public.interview_question_standards s
+LEFT JOIN public.interview_capabilities a
+  ON a.ability_id = s.primary_ability AND a.framework_version = s.framework_version
+WHERE s.status = 'published'
+  AND (a.ability_id IS NULL OR jsonb_array_length(s.data->'points') NOT BETWEEN 2 AND 4);
+```
+
+最后一个查询预期为 0 行。后续调整标准不会自动改写已经保存的练习快照。
+V5.1 的证据核对式复盘、V5.2 的出题策略及 V5.3 的追问决策将分别迭代。

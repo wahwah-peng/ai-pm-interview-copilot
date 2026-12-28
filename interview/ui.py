@@ -101,7 +101,7 @@ def action(work, busy_label):
     except Exception as exc:
         logging.warning("practice failure %s", type(exc).__name__)
         if getattr(exc, "sqlstate", None) == "42P01":
-            st.session_state.error = "数据库缺少练习表或能力卡表。请按 README 在当前 Supabase 项目执行初始化脚本。"
+            st.session_state.error = "数据库缺少练习、能力卡或考察标准表。请按 README 在当前 Supabase 项目执行初始化及 V5 的 008 迁移。"
         else:
             st.session_state.error = "暂时无法读写练习，请稍后重试。"
     st.rerun()

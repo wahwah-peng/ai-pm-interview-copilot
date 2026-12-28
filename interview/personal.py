@@ -1,6 +1,6 @@
 from copy import deepcopy
 
-from .abilities import FRAMEWORK, ability_snapshot, suggest_ability
+from .abilities import framework_from_catalog, ability_snapshot, suggest_ability
 from .storage import Conflict
 
 
@@ -18,13 +18,14 @@ def collection_draft(practice, turn):
     }
 
 
-def validate_collection(form, answer):
+def validate_collection(form, answer, catalog=None):
     if not isinstance(form, dict):
         raise ValueError("收录格式不正确")
     dimension, ability = form.get("dimension_id"), form.get("ability_id")
-    if dimension not in FRAMEWORK or ability not in FRAMEWORK[dimension][1]:
+    framework = framework_from_catalog(catalog)
+    if dimension not in framework or ability not in framework[dimension][1]:
         raise ValueError("请选择有效的能力")
-    result = ability_snapshot(dimension, ability)
+    result = ability_snapshot(dimension, ability, catalog)
     for name in ("problem", "improvement", "quote", "note"):
         value = form.get(name, "")
         if not isinstance(value, str) or len(value) > 12000:
@@ -80,7 +81,8 @@ def collect(store, practice_id, turn_id, form):
     turn = next((turn for turn in practice["turns"] if turn["id"] == turn_id and turn["answer"]), None)
     if turn is None:
         raise ValueError("问答不存在")
-    confirmed = validate_collection(form, turn["answer"])
+    catalog = store.load_catalog()
+    confirmed = validate_collection(form, turn["answer"], catalog)
     draft = collection_draft(practice, turn)
     feedback = next((item for item in practice["review"]["items"] if item["turn_id"] == turn_id), None)
     if feedback is None:

@@ -119,7 +119,7 @@ class Model:
             except json.JSONDecodeError:
                 logging.warning("model %s failure invalid_json", kind)
             except ValueError as exc:
-                fields = {"items", "turn_id", "intent", "observation", "suggestion", "reference", "priority", "annotations", "card_ids", "answer_points", "point", "duplicate_focus", "decision_type"}
+                fields = {"items", "turn_id", "intent", "observation", "suggestion", "reference", "priority", "annotations", "card_ids", "answer_points", "point", "duplicate_focus", "decision_type", "standard_ids"}
                 category = exc.args[0] if exc.args and isinstance(exc.args[0], str) and exc.args[0] in fields else "invalid_output"
                 logging.warning("model %s failure validation %s", kind, category)
             except Exception as exc:
@@ -129,6 +129,11 @@ class Model:
     def plan(self, materials):
         candidates = self.retrieve_cards(materials) if self.retrieve_cards else []
         by_id = {card["card_id"]: card for card in candidates}
+        standards = {
+            example["standard"]["ref"]: example["standard"]
+            for card in candidates for example in card.get("question_examples", [])
+            if example.get("standard")
+        }
         history = self.retrieve_history(materials) if self.retrieve_history else []
         payload = {**materials, "knowledge_candidates": candidates,
                    "recent_focuses": history, "decision_types": DECISION_TYPES}
@@ -159,6 +164,28 @@ class Model:
                         or len(set(selected)) != len(selected)):
                     raise ValueError("card_ids")
                 if self.retrieve_cards:
+                    selected_standards = entry.get("standard_ids", [])
+                    if (not isinstance(selected_standards, list)
+                            or len(selected_standards) > 2
+                            or any(not isinstance(ref, str) or ref not in standards
+                                   for ref in selected_standards)
+                            or len(set(selected_standards)) != len(selected_standards)):
+                        raise ValueError("standard_ids")
+                    allowed_refs = {
+                        example["standard"]["ref"]
+                        for key in selected for example in by_id[key].get("question_examples", [])
+                        if example.get("standard")
+                    }
+                    if (set(selected_standards) - allowed_refs
+                            or (allowed_refs and not selected_standards)):
+                        raise ValueError("standard_ids")
+                    focus["standards"] = [standards[ref] for ref in selected_standards]
+                    types = {standard["question_type"] for standard in focus["standards"]}
+                    if len(types) > 1:
+                        raise ValueError("standard_ids")
+                    if types:
+                        focus["question_type"] = types.pop()
+                    focus["standard_status"] = "matched" if selected_standards else "no_relevant_standard"
                     focus["knowledge"] = [by_id[key] for key in selected]
                     focus["retrieval"] = {
                         "status": "used" if selected else "no_relevant_match",

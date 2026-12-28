@@ -51,7 +51,8 @@
     <article class="paper">
       <h1 id="question" tabindex="-1"></h1>
       <p class="muted" id="abilities"></p>
-      <section><h2>考察要点</h2><ul id="points"></ul></section>
+      <section><h2>考察要点</h2><p id="question-type" class="muted"></p><ul id="points"></ul></section>
+      <section><h2>可接受的不同答法</h2><p id="alternatives"></p></section>
       <section><h2>回答思路</h2><p id="approach"></p></section>
       <details id="reference"><summary>参考答案</summary><p id="answer"></p></details>
       <details id="similar"><summary>相似问法</summary><ul id="variants"></ul></details>
@@ -135,15 +136,22 @@ function openQuestion(item, row) {
   lastFocus = row;
   lastScroll = scrollArea.scrollTop;
   get("question").textContent = item.stem;
-  get("abilities").textContent = [...new Set(item.abilities.map(a =>
-    a.dimension ? a.dimension + " · " + a.ability : a.name))].join("｜");
-  get("points").replaceChildren(...item.points.map(point => {
+  const primary = item.abilities.find(a => a.role === "primary");
+  const secondary = item.abilities.filter(a => a.role === "secondary");
+  get("abilities").textContent = "主要能力：" + primary.dimension + " · " + primary.ability +
+    (secondary.length ? "｜次要能力：" + secondary.map(a => a.ability).join("、") : "");
+  const types = {experience: "经历题", knowledge: "知识解释题", hypothetical: "假设决策题"};
+  get("question-type").textContent = types[item.standard.question_type] || "";
+  get("points").replaceChildren(...item.standard.points.map(point => {
     const li = document.createElement("li");
-    li.textContent = point;
+    const label = document.createElement("strong");
+    label.textContent = point.description;
+    li.append(label, " · " + point.evidence);
     return li;
   }));
+  get("alternatives").textContent = item.standard.accepted_alternatives;
   get("approach").textContent = item.approach;
-  get("answer").textContent = item.answer;
+  get("answer").textContent = item.standard.reference_type + "\n\n" + item.answer;
   get("similar").hidden = !item.variants.length;
   get("similar").open = false;
   get("variants").replaceChildren(...item.variants.map(variant => {
@@ -173,7 +181,8 @@ function openQuestion(item, row) {
     }
     sourceList.append(li);
   }
-  get("source").replaceChildren("来源", sourceList);
+  get("source").replaceChildren("来源", sourceList,
+    "标准版本 " + item.standard.standard_version + " · 能力体系版本 " + item.standard.framework_version);
   get("reference").open = false;
   list.hidden = true;
   detail.hidden = false;

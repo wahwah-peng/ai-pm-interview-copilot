@@ -2,11 +2,12 @@ import logging
 
 import streamlit as st
 
-from .abilities import FRAMEWORK
+from .abilities import framework_from_catalog
 from .personal import collect, collection_draft
 
 
 def collection_controls(store, practice, practice_id):
+    framework = framework_from_catalog(store.load_catalog())
     st.subheader("收录本次需要解决的问题")
     for turn in practice["turns"]:
         if not turn.get("answer"):
@@ -14,12 +15,12 @@ def collection_controls(store, practice, practice_id):
         with st.expander(turn["question"]):
             draft = collection_draft(practice, turn)
             prefix = f"collect_{practice_id}_{turn['id']}"
-            dimensions = list(FRAMEWORK)
+            dimensions = list(framework)
             dimension = st.selectbox(
                 "能力维度", dimensions, index=dimensions.index(draft["dimension_id"]),
-                format_func=lambda key: FRAMEWORK[key][0], key=prefix + "_dimension",
+                format_func=lambda key: framework[key][0], key=prefix + "_dimension",
             )
-            abilities = FRAMEWORK[dimension][1]
+            abilities = framework[dimension][1]
             initial = draft["ability_id"] if draft["ability_id"] in abilities else next(iter(abilities))
             ability = st.selectbox(
                 "具体能力", list(abilities), index=list(abilities).index(initial),
